@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pedidos WA V13.12.26 · Supabase</title>
+<title>Pedidos WA V16.12.26 · Supabase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1119,7 +1119,7 @@ async function loginDescargasAuth(){
 }
 async function cerrarSesionDescargas(){initSupabase();const canal=sbRealtime;sbSession=null;sbRealtime=null;state.authDescargas=false;if(sb){try{if(canal){await sb.removeChannel(canal);}}catch(e){}try{await sb.auth.signOut();}catch(e){}}}
 async function salirDescargasAuth(){await cerrarSesionDescargas();state.view='PEDIDO';render();}
-async function openDescargas(){state.view='DESCARGAS';if(!state.dlCreadoDesde){const h=hoyMadridISO();state.dlCreadoDesde=h;state.dlCreadoHasta=h;}await cerrarSesionDescargas();state.view='DESCARGAS';render();}
+async function openDescargas(){state.view='DESCARGAS';state.dlCreadoDesde='';state.dlCreadoHasta='';await cerrarSesionDescargas();state.view='DESCARGAS';render();}
 async function cerrarDescargas(){await cerrarSesionDescargas();state.view='PEDIDO';render();}
 function orderTieneExpedicion(o){return (o.items||[]).some(it=>!motivoExclusion(it,o.rest));}
 function orderTieneAlcachofas(o){return (o.items||[]).some(it=>isAlcachofaItem(it));}
@@ -2160,7 +2160,7 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V16.12.26-SB';
+const APP_VERSION = 'V16.12.26-SB.1';
 
 // Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
 function chequearVersionNueva(){
