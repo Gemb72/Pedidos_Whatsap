@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pedidos WA V20.11.26</title>
+<title>Pedidos WA V13.12.26 · Supabase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg-main: #f2ebe3;
@@ -832,11 +833,12 @@ body {
 .dl-title{font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;margin-bottom:0.45rem;}
 .dl-btn{border:none;border-radius:12px;padding:0.55rem 0.8rem;font-weight:600;cursor:pointer;}
 .dl-btn.dark{background:#141414;color:#fff;}
+.dl-check{width:19px;height:19px;cursor:pointer;vertical-align:middle;}
 .dl-btn.gold{background:#8b1a2b;color:#fff;}
 .pin-box{max-width:360px;margin:1.5rem auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;}
 .pin-box input{width:100%;padding:0.7rem;border:1px solid var(--border);border-radius:10px;font-size:1rem;}
 
-.app-version-badge{position:fixed;bottom:8px;right:10px;font-size:0.65rem;font-weight:700;letter-spacing:0.06em;color:rgba(0,0,0,.35);z-index:50;pointer-events:none;font-family:inherit}
+.dl-filters{display:flex;flex-wrap:wrap;gap:0.4rem}.dl-filters select,.dl-filters input{padding:0.45rem;border-radius:10px;border:1px solid var(--border);background:#fff}.dl-table{width:100%;border-collapse:collapse;font-size:0.78rem}.dl-table th{text-align:left;padding:0.3rem;border-bottom:1px solid var(--border)}.dl-table td{padding:0.3rem;border-bottom:1px solid #eee;vertical-align:top}.dl-actions{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem}.dl-btn.light{background:#fff;border:1px solid var(--border);color:var(--text-main)}.dl-status{font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem}.dl-counts{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.4rem 0}.dl-count{background:var(--surface-subtle);border:1px solid var(--border);border-radius:999px;padding:0.25rem 0.55rem;font-size:0.75rem;font-weight:600}.lock-nav-btn{width:34px;height:34px;border:1px solid var(--border);background:var(--surface);border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .rest-version-mark {
     font-size: 0.62rem;
     font-weight: 500;
@@ -848,6 +850,44 @@ body {
   }
   .nav-rest-badge { display: flex; flex-direction: column; align-items: center; }
 
+
+/* Sticky medido en vivo: las pestañas no quedan tapadas por la cabecera */
+.capsule-tabs{top:var(--nav-h,52px)}
+.catalog-sticky-top,.precheck-sticky{top:calc(var(--nav-h,52px) + var(--tabs-h,54px))}
+@media (max-width:480px){
+  .capsule-tabs{top:var(--nav-h,48px)}
+  .catalog-sticky-top,.precheck-sticky{top:calc(var(--nav-h,48px) + var(--tabs-h,52px))}
+}
+.catalog-list{padding-bottom:120px}
+
+.luxury-card{padding-bottom:2.6rem}
+
+/* Resumen compacto: fecha y planta arriba, enviar fijo abajo, productos con aire */
+.precheck-sticky{position:static;box-shadow:none;border-bottom:none;padding-bottom:0.1rem}
+.precheck-sticky>p{margin-bottom:0.35rem!important}
+.precheck-sticky>div{margin-bottom:0.45rem!important}
+.precheck-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom,0px));width:calc(100% - 2rem);max-width:580px;z-index:999;margin:0}
+.precheck-actions .btn-enviar-wa{box-shadow:0 12px 32px rgba(27,99,62,.35)}
+.precheck-actions .btn-borrar-pedido{background:var(--surface);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.precheck-products-block{padding-bottom:0}
+.precheck-note-block textarea{height:64px;min-height:64px}
+.btn-volver-catalogo{margin:0.15rem 0 0.35rem}
+
+/* Cabecera compacta: nombre y versión en una línea */
+.view-nav-bar{padding-top:0.35rem;padding-bottom:0.4rem}
+.nav-rest-badge{flex-direction:row;align-items:baseline;gap:0.45rem}
+.nav-rest-title{font-size:1.12rem;letter-spacing:0.1em;line-height:1.1}
+.rest-version-mark{font-size:0.58rem}
+.btn-soft-back{padding:0.3rem 0.6rem;font-size:0.68rem}
+.capsule-tabs{padding-top:0.25rem;padding-bottom:0.3rem;margin-bottom:0.45rem}
+.capsule-tab-btn{min-height:40px}
+
+.date-input-luxury{cursor:pointer}
+.date-input-luxury::-webkit-calendar-picker-indicator{opacity:1;cursor:pointer;width:20px;height:20px}
+
+/* Fecha y planta fijas al bajar en el Resumen */
+.precheck-sticky{position:sticky;top:calc(var(--nav-h,48px) + var(--tabs-h,52px));z-index:38;background:var(--surface);box-shadow:0 6px 14px -10px rgba(20,20,20,.18);padding-top:0.35rem}
+.luxury-card{padding-bottom:120px}
 </style>
 </head>
 <body>
@@ -884,7 +924,7 @@ function restFromUrl(){
 }
 
 let state = {
-  view: 'RESTAURANTES',
+  view: 'PEDIDO',
   selRest: '',
   authRest: false,
   activeTab: 'COCINA',
@@ -897,8 +937,458 @@ let state = {
   metropolisPlanta: '',
   successMessage: '',
   lockedRest: '',
-  view: 'PEDIDO',
+  authDescargas: false,
+  orders: [],
+  dlRest: '',
+  dlProd: '',
+  dlEstado: 'PENDIENTES',
+  dlSel: {},
+  dlItemSel: {},
+  dlAlcaSel: {},
+  dlVista: 'TABLA',
+  dlCreadoDesde: '',
+  dlCreadoHasta: '',
+  dlEntregaDesde: '',
+  dlEntregaHasta: '',
+  syncTxt: 'Sin sincronizar todavía',
 };
+
+// ===== Supabase corregido: una fila por pedido, cola de pendientes, descargas con candado =====
+const SB_CONFIG = {
+  url: 'https://mydmjpdgvgzqhezwyspj.supabase.co',
+  anonKey: 'sb_publishable_ayzIID1VDP1T6pO1fDC2zQ_SKEFh47n',
+  table: 'pedidos',
+  // sin PIN local: Descargas es solo para Gustavo con Supabase Auth
+  alcachofaBandejasPorUnidad: 4, // 1 caja cerrada = 4 bandejas (confirmado por Gustavo 13/12/2026)
+  retencionDias: 90
+};
+const LS_PENDING = 'pedidos_pendientes_v2';
+const LS_CACHE = 'pedidos_cache_v2';
+let sb = null;
+let sbSession = null;
+let sbRealtime = null;
+let sbTableMissing = false;
+const DOWNLOAD_INCLUDE = ["Aceite de cayena", "Aceite de mostaza", "Aceite de periquito", "Aceite de pimenton LIBRARY", "Ajo blanco de esparragos", "Bandeja de rollito (PATO)", "Berenjena asada", "Beurre blanc hinojo", "Cachopo PARAGUAS", "Cachopo QUINTIN", "Caldo de atun AARDE (bolsa 2 litros)", "Caldo de manitas METROPOLIS", "Caldo de manitas PARAGUAS", "Caldo de marisco AARDE (bolsa 2 litros)", "Caldo de mariscos", "Caldo de mariscos METROPOLIS", "Caldo de pato AARDE (bolsa 2 litros)", "Caldo de pixin AARDE (bolsa 2 litros)", "Caldo de pollo / gallina", "Callos", "Cebolla pochada", "Cebolla pochada METROPOLIS", "Cebollitas glaseadas LIBRARY", "Chimichurri (tupper 3 litros)", "Cochinillo", "Cochinita", "Coulis de frutos rojos LIBRARY", "Crema de calabaza LIBRARY", "Crema de chirivia", "Crema de maiz", "Crema tupinambo LIBRARY", "Cremoso foie-gras", "Croquetas de carabinero", "Croquetas de cecina LIBRARY", "Croquetas fabada", "Croquetas oricio", "Emulsion de aceituna verde", "Ensaladilla", "Ensaladilla METROPOLIS", "Escabeche boletus", "Escalopines", "Esparrago cocido LIBRARY", "Farsa de bogavante y centolla LIBRARY", "Farsa de bogavante y centolla METROPOLIS", "Farsa de cebolla a la crema", "Flor de alcachofa (caja)", "Fondo de alcachofa (caja)", "Fumet de pescado", "Gamba roja", "Gazpacho de Acai", "Gazpacho de sandia", "Gazpacho de sandia LIBRARY", "Gazpacho de tomate raff LIBRARY", "Gazpacho de tomate, jalapeño y hierbas", "Hamburguesa de rabo de toro 100g. LIBRARY", "Hamburguesa de rabo de toro 50g. LIBRARY", "Hamburguesa de rabo de toro AUREA (bolsa de 10u)", "Hamburguesa de rabo de toro tenconten (bolsa de 10u)", "Helado de avellana (Pozzetti)", "Helado de avellana (Tupper)", "Helado de café (Pozzetti)", "Helado de caramelo (Tupper)", "Helado de chocolate amargo (Tupper)", "Helado de chocolate blanco straciatella (Tupper)", "Helado de chocolate con leche (Pozzetti)", "Helado de chocolate con leche (Tupper)", "Helado de chocolate oreo (Tupper)", "Helado de chocolate trufado (Tupper)", "Helado de coco (Pozzetti)", "Helado de coco (Tupper)", "Helado de dulce de leche (Tupper)", "Helado de gianduja (Pozzetti)", "Helado de jengibre (Pozzetti)", "Helado de mascarpone (Pozzetti)", "Helado de mascarpone con higos (Tupper)", "Helado de menta (Tupper)", "Helado de pistacho (Pozzetti)", "Helado de pistacho (Tupper)", "Helado de platano (Pozzetti)", "Helado de te (Tupper)", "Helado de turrón (Tupper)", "Helado de vainilla (Pozzetti)", "Helado de vainilla (Tupper)", "Helado de vainilla con nueces (Tupper)", "Helado de yogurt griego (Pozzetti)", "Helado de yogurt griego (Tupper)", "Humus", "Jarrete lacado LIBRARY", "Jarrete lacado PARAGUAS", "Jugo de ternera", "Jugo de ternera METROPOLIS", "Leche de tigre frutos rojos", "Manitas", "Manitas METROPOLIS", "Masa de nam", "Masa de nam Injera", "Masa de yuca", "Masa pizza", "Masa rabo de toro PARAGUAS", "Masa rabo de toro QUINTIN", "Paletilla cordero c/huacatay AMAZONICO", "Paletilla cordero lechal lacada LIBRARY", "Paletilla cordero lechal lacada PARAGUAS", "Patata baby AMAZONICO", "Patata baby confitada AMAZONICO", "Patata baston AMAZONICO", "Patata baston QUINTIN", "Patata pelada AARDE", "Patata pelada QUINTIN", "Pechuga para cesar LIBRARY", "Pechuga para cesar METROPOLIS", "Pisto LIBRARY", "Piña torneada (bandeja)", "Polvo de ajo", "Pure de patata AMAZONICO", "Pure de patata LIBRARY", "Roast beef LIBRARY", "Salmorreta AMAZONICO", "Salpicon de mariscos LIBRARY", "Salsa agridulce LIBRARY", "Salsa agridulce de pimiento & piña", "Salsa anticuchera AMAZONICO", "Salsa bogavante", "Salsa brava", "Salsa curry AARDE", "Salsa curry AMAZONICO", "Salsa de cochinita", "Salsa de erizo", "Salsa de manitas", "Salsa de manitas METROPOLIS", "Salsa de rabo px", "Salsa de rabo px NUMA", "Salsa marinera LIBRARY", "Salsa suquet LIBRARY", "Salsa suquet METROPOLIS", "Salsa verde", "Salsa verde c/chirlas", "Setas silvestres guisadas LIBRARY", "Sonso de yuca AMAZONICO", "Sorbete de acai (Pozzetti)", "Sorbete de aguacate (Pozzetti)", "Sorbete de cereza (Pozzetti)", "Sorbete de frambuesa (Pozzetti)", "Sorbete de frambuesa (Tupper)", "Sorbete de gorila (Pozzetti)", "Sorbete de gorila (Tupper)", "Sorbete de limon (Tupper)", "Sorbete de limón (Pozzetti)", "Sorbete de mandarina (Pozzetti)", "Sorbete de mandarina (Tupper)", "Sorbete de mango (Pozzetti)", "Sorbete de mango (Tupper)", "Sorbete de maracuya (Pozzetti)", "Sorbete de maracuya (Tupper)", "Verdura wok", "Vichyssoise AARDE", "Vinagreta de frambuesa", "Vinagreta de tomate", "Yema cocida"];
+const VALIDACION_POR_REST = {"AARDE": ["Caldo de Atun AARDE", "Caldo de Pixin AARDE", "Caldo de Pollo / Gallina", "Caldo de mariscos AARDE", "Caldo de pato AARDE", "Cebolla Pochada", "Chimichurri", "Gazpacho de Sandia", "HELADO DE AVELLANA (P)", "HELADO DE COCO (P)", "HELADO DE PISTACHO (P)", "HELADO DE VAINILLA (P)", "Masa de Nam Injera", "Masa de Yuca", "Masa pizza", "Patata Pelada AARDE", "Remolacha Blanca Cocida", "Remolacha Morada Cocida", "Remolacha Naranja Cocida", "Remolacha Rosada Cocida", "SORBETE DE GORILA (P)", "SORBETE DE MANGO (P)", "SORBETE DE MARACUYA (P)", "Salsa Curry AARDE", "Sopa de Jamon", "Vichyssoise AARDE", "Vinagreta de Frambuesa"], "AMAZONICO": ["Aceite de Cayena", "Aceite de Mostaza", "Berenjena asada", "Caldo de Mariscos", "Caldo de Pollo / Gallina", "Cebolla Pochada", "Chamorreta", "Chimichurri", "Cochinita", "Costilla de Wagyu AMAZONICO", "Crema de Maiz", "Emulsion de Aceituna verde", "Emulsion de Leche de Tigre", "Entraña AMAZONICO", "Fumet de pescado", "Gazpacho de Açai", "Gazpacho de Sandia", "Gazpacho de tomate, jalapeño Y hierbas", "HELADO DE CHOCOLATE TRUFADO (T)", "HELADO DE COCO (P)", "HELADO DE PLATANO (P)", "HELADO DE VAINILLA (P)", "HELADO DE YOGURT GRIEGO (P)", "Humus", "Lacado Cantones", "Masa de Nam", "Paletilla Cordero c/Huacatay AMAZONICO", "Patata Baby Amazonico", "Patata Baby CONFITADA Amazonico", "Patata Baston AMAZONICO", "Pil Pil Rodaballo", "Piña torneada", "Pure de Patata AMAZONICO", "Rollito de Verdura POLLO", "Rollito de verdura PATO", "SORBETE DE ACAI (P)", "SORBETE DE AGUACATE (P)", "SORBETE DE GUAYABA (P)", "SORBETE DE LIMÓN (P)", "SORBETE DE MANGO (P)", "SORBETE DE MARACUYA (P)", "Salmorreta AMAZONICO", "Salsa Agridulce de pimiento & piña", "Salsa Anticuchera AMAZONICO", "Salsa Curry Amazonico", "Salsa King Crab", "Salsa de Cochinita", "Sonso de yuca AMAZONICO", "Tempura hoja de Shiso morada/verde", "Verdura Wok", "Yema cocida"], "NUMA": ["Caldo de Mariscos", "Caldo de Pollo / Gallina NUMA", "HELADO DE AVELLANA (P)", "HELADO DE GIANDUJA (P)", "HELADO DE MASCARPONE CON HIGOS (T)", "HELADO DE PISTACHO (P)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (P)", "HELADO DE YOGURT GRIEGO (P)", "Masa Rabo de Toro NUMA", "SORBETE DE CEREZA (P)", "SORBETE DE LIMON (T)", "SORBETE DE MANDARINA (P)", "SORBETE DE MANGO (P)", "Salsa Bogavante", "Salsa de rabo PX NUMA"], "PARAGUAS": ["Aceite de Mostaza", "Aceite de Periquito", "Cachopo PARAGUAS", "Caldo de Pollo / Gallina", "Caldo de manitas PARAGUAS", "Cebolla Pochada", "Cochinillo", "Cremoso Foie-Gras", "Croquetas Fabada", "Croquetas Oricio", "HELADO DE CARAMELO (T)", "HELADO DE CHOCOLATE AMARGO (T)", "HELADO DE CHOCOLATE BLANCO STRACIATELLA (T)", "HELADO DE PISTACHO (T)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (T)", "Jarrete Lacado PARAGUAS", "Jugo de ternera", "Manitas", "Masa Rabo de Toro PARAGUAS", "Paletilla cordero lechal lacada PARAGUAS", "Patata bastón", "SORBETE DE LIMON (T)", "SORBETE DE MANDARINA (T)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salsa Bogavante", "Salsa de Manitas", "Salsa de rabo PX", "Salsa verde", "Vinagreta de Frambuesa", "Vinagreta de tomate", "Yema cocida"], "QUINTIN": ["Bisque de carabineros", "Cachopo QUINTIN", "Ensaladilla", "Escalopines", "HELADO DE AVELLANA (T)", "HELADO DE CHOCOLATE BLANCO STRACIATELLA (T)", "HELADO DE CHOCOLATE OREO (T)", "HELADO DE CHOCOLATE TRUFADO (T)", "HELADO DE MASCARPONE CON HIGOS (T)", "HELADO DE PISTACHO (T)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (T)", "HELADO DE VAINILLA CON NUECES (T)", "HELADO DE YOGURT GRIEGO (T)", "Masa Rabo de Toro QUINTIN", "Masa pizza", "Patata Baston QUINTIN", "Patata Pelada QUINTIN", "SORBETE DE LIMON (T)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salsa Bogavante", "Salsa de rabo PX", "Salsa verde", "Vinagreta de tomate"], "TENCONTEN": ["Aceite de Periquito", "Caldo de Mariscos", "Caldo de Pollo / Gallina", "Cebolla Pochada", "Chimichurri", "Emulsion de Aceituna verde", "HELADO DE AVELLANA (T)", "HELADO DE CHOCOLATE BLANCO STRACIATELLA (T)", "HELADO DE CHOCOLATE CON LECHE (T)", "HELADO DE COCO (T)", "HELADO DE MENTA (T)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (T)", "Hamburguesa de Rabo de toro TENCONTEN", "Jugo de ternera", "SORBETE DE LIMON (T)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salsa de rabo PX", "Vinagreta de tomate"], "AUREA": ["Bisque de carabineros", "Caldo de Mariscos", "Caldo de Pollo / Gallina", "Cebolla Pochada", "Chimichurri", "Emulsion de Aceituna verde", "Ensaladilla", "HELADO DE CHOCOLATE CON LECHE (P)", "HELADO DE DULCE DE LECHE (T)", "HELADO DE GIANDUJA (P)", "HELADO DE JENGIBRE (P)", "HELADO DE MASCARPONE (P)", "HELADO DE MASCARPONE CON HIGOS (T)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (P)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (P)", "HELADO DE YOGURT GRIEGO (T)", "Hamburguesa de Rabo de toro AUREA", "Jugo de ternera", "Masa Pizza", "SORBETE DE FRAMBUESA (P)", "SORBETE DE LIMON (T)", "SORBETE DE MANDARINA (P)", "SORBETE DE MANDARINA (T)", "SORBETE DE MANGO (T)", "Salsa Bogavante", "Salsa de rabo PX", "Vinagreta de tomate", "chamorreta"], "LIBRARY": ["Aceite de Pimenton LIBRARY", "Ajo blanco de Esparragos", "Beurre Blanc Hinojo", "Caldo de Carabinero LIBRARY", "Caldo de Mariscos", "Callos, Patas y Morros LIBRARY", "Cebolla Pochada", "Cebollitas glaseadas LIBRARY", "Chimichurri", "Coulis de frutos Rojos LIBRARY", "Crema Tupinambo LIBRARY", "Crema de Chirivia", "Crema de calabaza LIBRARY", "Croquetas de Carabinero", "Croquetas de Cecina LIBRARY", "Emulsion de Aceituna verde", "Emulsion de Leche de Tigre", "Ensaladilla", "Escabeche boletus", "Esparrago cocido LIBRARY", "Farsa de Bogavante y Centolla LIBRARY", "Farsa de cebolla a la crema", "Gamba roja", "Gazpacho de Sandia LIBRARY", "Gazpacho de tomate RAFF LIBRARY", "HELADO DE COCO (T)", "HELADO DE TE (T)", "HELADO DE VAINILLA (P)", "Hamburguesa de Rabo de toro 100g. LIBRARY", "Hamburguesa de Rabo de toro 50g. LIBRARY", "Huevos cocidos", "Jugo de ternera", "Leche de tigre frutos rojos", "Masa de Yuca", "Paletilla cordero lechal lacada LIBRARY", "Pechuga para Cesar LIBRARY", "Pisto LIBRARY", "Polvo de Ajo", "Poularda Achiote LIBRARY", "Pure de Patata LIBRARY", "Roast Beef LIBRARY", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salpicon de mariscos LIBRARY", "Salsa Agridulce LIBRARY", "Salsa Brava", "Salsa Marinera LIBRARY", "Salsa Suquet LIBRARY", "Salsa de Erizo", "Salsa de rabo PX", "Salsa verde c/CHIRLAS", "Setas silvestres guisadas LIBRARY", "jarrete Lacado LIBRARY"], "METROPOLIS": ["Aceite de Periquito", "Caldo de Mariscos METROPOLIS", "Caldo de Pollo / Gallina", "Caldo de manitas METROPOLIS", "Caldo de pato", "Cebolla Pochada METROPOLIS", "Chamorreta", "Chimichurri", "Emulsion de Aceituna verde", "Ensaladilla METROPOLIS", "Farsa de Bogavante y Centolla METROPOLIS", "Farsa de cebolla a la crema", "Gazpacho de Sandia", "Gazpacho de tomate, jalapeño Y hierbas", "HELADO DE AVELLANA (P)", "HELADO DE CAFÉ (P)", "HELADO DE CHOCOLATE CON LECHE (T)", "HELADO DE COCO (T)", "HELADO DE DULCE DE LECHE (T)", "HELADO DE JENGIBRE (P)", "HELADO DE MASCARPONE (P)", "HELADO DE NATA (T)", "HELADO DE PISTACHO (T)", "HELADO DE VAINILLA (P)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (P)", "HELADO DE YOGURT GRIEGO (T)", "Jugo de ternera METROPOLIS", "Manitas", "Manitas METROPOLIS", "Masa de Yuca", "Pechuga para Cesar METROPOLIS", "SORBETE DE FRAMBUESA (P)", "SORBETE DE FRAMBUESA (T)", "SORBETE DE GORILA (T)", "SORBETE DE LIMON (T)", "SORBETE DE MANGO (P)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (P)", "Salsa Suquet METROPOLIS", "Salsa de Manitas METROPOLIS", "Salsa de rabo PX", "Verdura p/ Lasaña METROPOLIS", "Vichyssoise AARDE", "Yema cocida"]};
+
+// AREA no va en Descargas: lo completa la fórmula de EXPEDICIONGENERAL desde Tabla6.
+
+const AUTO_LOTE = ["Bandeja de rollito (PATO)", "Helado de avellana (Pozzetti)", "Helado de café (Pozzetti)", "Helado de chocolate con leche (Pozzetti)", "Helado de coco (Pozzetti)", "Helado de gianduja (Pozzetti)", "Helado de jengibre (Pozzetti)", "Helado de mascarpone (Pozzetti)", "Helado de pistacho (Pozzetti)", "Helado de vainilla (Pozzetti)", "Helado de yogurt griego (Pozzetti)", "Helado de yogurt griego (Tupper)", "Sorbete de cereza (Pozzetti)", "Sorbete de frambuesa (Pozzetti)", "Sorbete de gorila (Pozzetti)", "Sorbete de mandarina (Pozzetti)", "Sorbete de mango (Pozzetti)", "Sorbete de maracuya (Pozzetti)"];
+const EXCLUDE_ALWAYS = ['corvina','merluza','lubina'];
+
+function hoyMadridISO(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}}
+function horaMadridNum(ts){try{return Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hour12:false}).format(new Date(ts||Date.now())));}catch(e){return new Date(ts||Date.now()).getHours();}}
+function sumarDiasISO(iso,n){const p=String(iso).split('-').map(Number);const d=new Date(Date.UTC(p[0],p[1]-1,p[2]+n));return d.toISOString().slice(0,10);}
+function fechaMinimaEntrega(ts){const hoy=ts?fechaMadridISO(ts):hoyMadridISO();return horaMadridNum(ts)>=19?sumarDiasISO(hoy,1):hoy;}
+function abrirCalendario(){const d=document.querySelector('.date-input-luxury');if(!d)return;d.focus();if(d.showPicker){try{d.showPicker();return;}catch(e){}}d.click();}
+function cambiarFechaEntrega(el){
+  const min=fechaMinimaEntrega();
+  if(el.value&&el.value<min){alert('Desde las 19:00 el pedido es para mañana. La fecha quedó puesta en mañana.');el.value=min;}
+  state.deliveryDate=el.value;
+  const lbl=document.getElementById('date-day-label');if(lbl)lbl.innerText=soloDiaSemana(el.value);
+}
+function fechaMadridISO(ts){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts));}catch(e){return String(ts||'').slice(0,10);}}
+function horaMadrid(ts){try{return new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}).format(new Date(ts));}catch(e){return '';}}
+function uuidPedido(){try{return crypto.randomUUID();}catch(e){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){const r=Math.random()*16|0;return (c==='x'?r:(r&0x3|0x8)).toString(16);});}}
+function refPedido(){return Math.random().toString(36).slice(2,6).toUpperCase();}
+function leerLS(k,def){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?def:v;}catch(e){return def;}}
+function guardarLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function pendientes(){return leerLS(LS_PENDING,[]);}
+function cachePedidos(){return leerLS(LS_CACHE,[]);}
+function nombreValidado(name,rest){
+  if(!name)return null;
+  const mapped=nombreDescarga(name);
+  const list=(typeof VALIDACION_POR_REST!=='undefined'&&VALIDACION_POR_REST[rest])||null;
+  if(!list)return (DOWNLOAD_INCLUDE||[]).some(x=>normDesc(x)===normDesc(name))?mapped:null;
+  const hit=list.find(x=>normDesc(x)===normDesc(mapped))||list.find(x=>normDesc(x)===normDesc(name));
+  return hit||null;
+}
+function includeInDescarga(name,rest){if(!name)return false;if(normDesc(name).includes('alcachofa'))return false;return !!nombreValidado(name,rest);}
+function isAlcachofaItem(it){return !!(it && (normDesc(it.name).includes('alcachofa') || String(it.area||'').toUpperCase()==='ALCACHOFAS' || String(it.zona||'').toUpperCase()==='ALCACHOFAS'));}
+function motivoExclusion(it,rest){
+  if(!it)return 'Sin datos';
+  if(isAlcachofaItem(it))return 'Alcachofa (va aparte)';
+  const n=normDesc(it.name);
+  if((EXCLUDE_ALWAYS||[]).some(x=>normDesc(x)===n))return 'Excluido por regla fija';
+  if(!nombreValidado(it.name,rest))return 'No está en lista de validación de '+(rest||'ese restaurante');
+  return '';
+}
+function skipExpedicion(it){return !!motivoExclusion(it);}
+function isAutoLoteWA(it){const n=String(it&&it.name||'');return (typeof AUTO_LOTE!=='undefined'&&AUTO_LOTE.includes(n))||normDesc(n).includes('(pozzetti)');}
+function zonaDe(rest,name,area){const map=(typeof WA_GRUPO_POR_REST!=='undefined'&&WA_GRUPO_POR_REST[rest])||{};if(map[name])return map[name];const nk=normDesc(name);for(const k of Object.keys(map)){if(normDesc(k)===nk)return map[k];}return waGrupo(name,area);}
+function nombreDescarga(name){
+  const n=normDesc(name);
+  const MAP={
+    'callos':'Callos, Patas y Morros LIBRARY','pina torneada (bandeja)':'Piña torneada',
+    'aceite de cayena':'Aceite de Cayena','aceite de mostaza':'Aceite de Mostaza','aceite de periquito':'Aceite de Periquito','aceite de pimenton library':'Aceite de Pimenton LIBRARY',
+    'ajo blanco de esparragos':'Ajo blanco de Esparragos','baguettin (precocido)':'Baguettin','berenjena asada':'Berenjena asada','beurre blanc hinojo':'Beurre Blanc Hinojo',
+    'cachopo paraguas':'Cachopo PARAGUAS','cachopo quintin':'CACHOPO QUINTIN','caldo de atun aarde (bolsa 2 litros)':'Caldo de Atun AARDE','caldo de manitas metropolis':'Caldo de manitas METROPOLIS',
+    'caldo de manitas paraguas':'Caldo de manitas PARAGUAS','caldo de mariscos':'Caldo de Mariscos','caldo de marisco aarde (bolsa 2 litros)':'Caldo de mariscos AARDE','caldo de mariscos metropolis':'Caldo de Mariscos METROPOLIS',
+    'caldo de pato aarde (bolsa 2 litros)':'Caldo de pato AARDE','caldo de pixin aarde (bolsa 2 litros)':'Caldo de Pixin AARDE','caldo de pollo / gallina':'Caldo de Pollo / Gallina',
+    'cebolla pochada':'Cebolla Pochada','cebolla pochada metropolis':'Cebolla Pochada METROPOLIS','cebollitas glaseadas library':'Cebollitas glaseadas LIBRARY',
+    'chimichurri (tupper 3 litros)':'Chimichurri','chusco (horneado)':'CHUSCOS','chusco (precocido)':'CHUSCOS','cochinillo':'Cochinillo','cochinita':'Cochinita',
+    'coulis de frutos rojos library':'Coulis de frutos Rojos LIBRARY','crema de calabaza library':'Crema de calabaza LIBRARY','crema de chirivia':'Crema de Chirivia','crema de maiz':'Crema de Maiz',
+    'crema tupinambo library':'Crema Tupinambo LIBRARY','cremoso foie-gras':'Cremoso Foie-Gras','croquetas de carabinero':'Croquetas de Carabinero','croquetas de cecina library':'Croquetas de Cecina LIBRARY',
+    'croquetas fabada':'Croquetas Fabada','croquetas oricio':'Croquetas Oricio','emulsion de aceituna verde':'Emulsion de Aceituna verde','ensaladilla':'Ensaladilla','ensaladilla metropolis':'Ensaladilla METROPOLIS',
+    'escabeche boletus':'Escabeche boletus','escalopines':'Escalopines','esparrago cocido library':'Esparrago cocido LIBRARY','farsa de bogavante y centolla library':'Farsa de Bogavante y Centolla LIBRARY',
+    'farsa de bogavante y centolla metropolis':'Farsa de Bogavante y Centolla METROPOLIS','farsa de cebolla a la crema':'Farsa de cebolla a la crema','flauta (precocido)':'FLAUTA',
+    'francesilla madrileña (precocido)':'FRANCESILLA MADRILEÑA','fumet de pescado':'Fumet de pescado','gamba roja':'Gamba roja','gazpacho de acai':'Gazpacho de Acai','gazpacho de sandia':'Gazpacho de Sandia',
+    'gazpacho de sandia library':'Gazpacho de Sandia LIBRARY','gazpacho de tomate raff library':'Gazpacho de tomate RAFF LIBRARY','gazpacho de tomate, jalapeño y hierbas':'Gazpacho de tomate, jalapeño Y hierbas',
+    'hamburguesa de rabo de toro 100g. library':'Hamburguesa de Rabo de toro 100g. LIBRARY','hamburguesa de rabo de toro 50g. library':'Hamburguesa de Rabo de toro 50g. LIBRARY',
+    'hamburguesa de rabo de toro aurea (bolsa de 10u)':'Hamburguesa de Rabo de toro AUREA','hamburguesa de rabo de toro tenconten (bolsa de 10u)':'Hamburguesa de Rabo de toro TENCONTEN',
+    'humus':'Humus','jugo de ternera':'Jugo de ternera','masa de pan nam':'Masa de Pan Nam','masa de yuca':'Masa de Yuca','masa de yuca amazonico':'Masa de yuca AMAZONICO',
+    'masa pizza':'MASA PIZZA','masa de pizza':'MASA PIZZA','pan de maiz (precocido)':'PAN DE MAIZ','pan de semilla (precocido)':'PAN DE SEMILLAS','pan de semilla (horneado)':'PAN DE SEMILLAS',
+    'pan integral (precocido)':'PAN INTEGRAL','pan payes (horneado)':'PAN DE PAYES','panecillo de viena (precocido)':'PAN / PANECILLO DE VIENA','chapatita blanca (precocido)':'PAN CHAPATA/CHAPATITA BLANCA',
+    'chapatita de aceituna (precocido)':'PAN CHAPATA / CHAPATITA DE ACEITUNA','tomate seco con albahaca (precocido)':'PAN DE TOMATE SECO CON ALBAHACA','tortita de aceite (precocido)':'TORTITA DE ACEITE',
+    'patata baby amazonico':'Patata Baby Amazonico','patata baby confitada amazonico':'Patata Baby CONFITADA Amazonico','patata baston amazonico':'Patata Baston AMAZONICO','patata baston quintin':'Patata Baston QUINTIN',
+    'patata pelada aarde':'Patata Pelada AARDE','patata pelada quintin':'Patata Pelada QUINTIN','pechuga para cesar library':'Pechuga para Cesar LIBRARY','pechuga para cesar metropolis':'Pechuga para Cesar METROPOLIS',
+    'piña torneada (bandeja)':'Piña torneada','pisto library':'Pisto LIBRARY','polvo de ajo':'Polvo de Ajo','pure de patata amazonico':'Pure de Patata AMAZONICO','pure de patata library':'Pure de Patata LIBRARY',
+    'roast beef library':'Roast Beef LIBRARY','salmorreta amazonico':'Salmorreta AMAZONICO','salpicon de mariscos library':'Salpicon de mariscos LIBRARY',
+    'salsa agridulce de pimiento & piña':'Salsa Agridulce de pimiento y piña','salsa agridulce library':'Salsa Agridulce LIBRARY','salsa anticuchera amazonico':'Salsa Anticuchera AMAZONICO',
+    'salsa bogavante':'Salsa Bogavante','salsa brava':'Salsa Brava','salsa curry aarde':'Salsa Curry AARDE','salsa curry amazonico':'Salsa Curry Amazonico','salsa de cochinita':'Salsa de Cochinita',
+    'salsa de erizo':'Salsa de Erizo','salsa de manitas':'Salsa de Manitas','salsa de manitas metropolis':'Salsa de Manitas METROPOLIS','salsa de rabo px':'Salsa de rabo PX','salsa de rabo px numa':'Salsa de rabo PX NUMA',
+    'salsa marinera library':'Salsa Marinera LIBRARY','salsa suquet library':'Salsa Suquet LIBRARY','salsa suquet metropolis':'Salsa Suquet METROPOLIS','salsa verde':'Salsa verde','salsa verde c/chirlas':'Salsa verde c/CHIRLAS',
+    'setas silvestres guisadas library':'Setas silvestres guisadas LIBRARY','sonso de yuca amazonico':'SONSO de Yuca AMAZONICO','verdura p/ lasaña metropolis':'Verdura p/ Lasaña METROPOLIS',
+    'verdura wok':'Verdura Wok','vichyssoise aarde':'Vichyssoise AARDE','vinagreta de frambuesa':'Vinagreta de Frambuesa','vinagreta de tomate':'Vinagreta de tomate','yema cocida':'Yema cocida',
+    'bandeja de rollito (pato)':'Rollito de verdura PATO'
+  };
+  if(MAP[n])return MAP[n];
+  let m=n.match(/^(helado de .+|sorbete de .+) \((pozzetti|tupper)\)$/);
+  if(m)return m[1].toUpperCase()+' ('+(m[2]==='pozzetti'?'P':'T')+')';
+  return name;
+}
+function crearPedidoLocal(){
+  const items=(state.cart||[]).filter(i=>Number(i.qty)>0).map(i=>({name:i.name,area:i.area||'',zona:waGrupo(i.name,i.area),nombreWA:nombreCortoWA(i.name,i.area),qty:Number(i.qty)||0}));
+  return {client_order_id:uuidPedido(),ref:refPedido(),rest:state.selRest,delivery_date:state.deliveryDate,turno:state.entregaTarde?'TARDE':'',planta:state.metropolisPlanta||'',note:state.orderNote||'',items:items,client_created_at:new Date().toISOString(),status:'nuevo',origen:'local'};
+}
+function guardarPendiente(order){const p=pendientes();p.push(order);guardarLS(LS_PENDING,p);actualizarSyncTxt();}
+function initSupabase(){if(sb)return sb;try{if(window.supabase&&SB_CONFIG.url&&SB_CONFIG.anonKey){sb=window.supabase.createClient(SB_CONFIG.url,SB_CONFIG.anonKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});}}catch(e){sb=null;}return sb;}
+function esTablaFaltante(error){const s=String((error&&error.message)||'')+' '+String((error&&error.code)||'');return /42P01|PGRST205|does not exist|Could not find the table/i.test(s);}
+function actualizarSyncTxt(){const n=pendientes().length;if(sbTableMissing){state.syncTxt='Falta crear la tabla pedidos en Supabase (ver SQL). Pendientes en este dispositivo: '+n;return;}if(sbSession){state.syncTxt=n?('Supabase conectado. Pendientes de subir: '+n):'Supabase conectado. Todo subido.';return;}if(sb){state.syncTxt=n?('Supabase listo. Pendientes de subir: '+n):'Supabase listo.';return;}state.syncTxt='Solo en este dispositivo. Pendientes: '+n;}
+async function syncPendientes(){
+  initSupabase();actualizarSyncTxt();if(!sb)return;
+  let p=pendientes();if(!p.length)return;
+  const quedan=[];
+  for(const o of p){
+    try{
+      const payload={client_order_id:o.client_order_id,ref:o.ref,rest:o.rest,delivery_date:o.delivery_date,turno:o.turno||'',planta:o.planta||'',note:o.note||'',items:o.items,client_created_at:o.client_created_at,status:o.status||'nuevo'};
+      const {error}=await sb.from(SB_CONFIG.table).insert(payload);
+      if(error){if(esTablaFaltante(error))sbTableMissing=true;if(!/duplicate|unique/i.test(String(error.message||'')))quedan.push(o);}
+    }catch(e){quedan.push(o);}
+  }
+  guardarLS(LS_PENDING,quedan);actualizarSyncTxt();
+  if(state.view==='DESCARGAS'&&state.authDescargas)render();
+}
+function fusionarPedidos(cloud,locales){
+  const byId={};
+  (locales||[]).concat(cloud||[]).forEach(o=>{if(!o||!o.client_order_id)return;const prev=byId[o.client_order_id];if(!prev||o.origen==='supabase')byId[o.client_order_id]=Object.assign({},prev||{},o);});
+  return Object.values(byId).sort((a,b)=>String(b.created_at||b.client_created_at||'').localeCompare(String(a.created_at||a.client_created_at||'')));
+}
+async function cargarPedidosDescargas(){
+  initSupabase();
+  let cloud=[];
+  if(sb&&sbSession){
+    try{
+      let desde=0;const tam=1000;
+      while(desde<5000){
+        const {data,error}=await sb.from(SB_CONFIG.table).select('*').order('created_at',{ascending:false}).range(desde,desde+tam-1);
+        if(error){if(esTablaFaltante(error))sbTableMissing=true;throw error;}
+        const lote=(data||[]).map(o=>Object.assign({},o,{origen:'supabase'}));
+        cloud=cloud.concat(lote);
+        if(lote.length<tam)break;
+        desde+=tam;
+      }
+    }catch(e){console.warn(e);}
+  }
+  const locales=cachePedidos().concat(pendientes().map(o=>Object.assign({},o,{pendiente:true})));
+  state.orders=fusionarPedidos(cloud,locales);
+  guardarLS(LS_CACHE,state.orders.filter(o=>!o.pendiente));
+  state.ultimaLectura=horaActual();
+  actualizarSyncTxt();
+}
+function suscribirRealtime(){
+  if(!sb||!sbSession||sbRealtime)return;
+  try{sbRealtime=sb.channel('pedidos-descargas').on('postgres_changes',{event:'INSERT',schema:'public',table:SB_CONFIG.table},async()=>{await cargarPedidosDescargas();if(state.view==='DESCARGAS')render();}).subscribe();}catch(e){}
+}
+async function loginDescargasAuth(){
+  initSupabase();if(!sb){alert('Supabase no cargó. Revisá la conexión y probá de nuevo.');return;}
+  const email=(document.getElementById('dl-email')||{}).value||'';const pass=(document.getElementById('dl-pass')||{}).value||'';
+  const {data,error}=await sb.auth.signInWithPassword({email:email.trim(),password:pass});
+  if(error){alert('No pude entrar: '+error.message);return;}
+  sbSession=data.session;state.authDescargas=true;await syncPendientes();await cargarPedidosDescargas();suscribirRealtime();render();
+}
+async function cerrarSesionDescargas(){initSupabase();const canal=sbRealtime;sbSession=null;sbRealtime=null;state.authDescargas=false;if(sb){try{if(canal){await sb.removeChannel(canal);}}catch(e){}try{await sb.auth.signOut();}catch(e){}}}
+async function salirDescargasAuth(){await cerrarSesionDescargas();state.view='PEDIDO';render();}
+async function openDescargas(){state.view='DESCARGAS';if(!state.dlCreadoDesde){const h=hoyMadridISO();state.dlCreadoDesde=h;state.dlCreadoHasta=h;}await cerrarSesionDescargas();state.view='DESCARGAS';render();}
+async function cerrarDescargas(){await cerrarSesionDescargas();state.view='PEDIDO';render();}
+function orderTieneExpedicion(o){return (o.items||[]).some(it=>!motivoExclusion(it,o.rest));}
+function orderTieneAlcachofas(o){return (o.items||[]).some(it=>isAlcachofaItem(it));}
+function expedicionHecha(o){return !!o.imported_at||!orderTieneExpedicion(o);}
+function alcachofasHechas(o){return !!o.alcachofas_imported_at||!orderTieneAlcachofas(o);}
+function orderCompleto(o){return expedicionHecha(o)&&alcachofasHechas(o);}
+function estadoPedido(o){
+  if(o.pendiente)return 'PENDIENTE';
+  if(String(o.status||'').toLowerCase()==='descartado')return 'DESCARTADO';
+  if(orderCompleto(o))return 'IMPORTADO';
+  if(o.imported_at||o.alcachofas_imported_at)return 'PARCIAL';
+  return 'NUEVO';
+}
+function esPendienteDescarga(o){const e=estadoPedido(o);return e==='NUEVO'||e==='PARCIAL'||e==='PENDIENTE';}
+function pedidoSeleccionado(o){return state.dlSel[o.client_order_id]!==false;}
+function togglePedidoSel(id,checked){state.dlSel[id]=!!checked;render();}
+function seleccionarVisibles(v){(state.orders||[]).filter(matchesDl).forEach(o=>{state.dlSel[o.client_order_id]=!!v;});render();}
+function pedidosSeleccionados(){return (state.orders||[]).filter(matchesDl);}
+function matchesDl(o){
+  if(state.dlRest&&o.rest!==state.dlRest)return false;
+  const creado=fechaMadridISO(o.created_at||o.client_created_at||'');
+  if(state.dlCreadoDesde&&creado<state.dlCreadoDesde)return false;
+  if(state.dlCreadoHasta&&creado>state.dlCreadoHasta)return false;
+  if(state.dlEntregaDesde&&(o.delivery_date||'')<state.dlEntregaDesde)return false;
+  if(state.dlEntregaHasta&&(o.delivery_date||'')>state.dlEntregaHasta)return false;
+  if(state.dlEstado==='PENDIENTES'&&!esPendienteDescarga(o))return false;
+  if(state.dlEstado==='SUBIDA'&&estadoPedido(o)!=='PENDIENTE')return false;
+  if(state.dlEstado&&state.dlEstado!=='TODOS'&&state.dlEstado!=='PENDIENTES'&&state.dlEstado!=='SUBIDA'&&estadoPedido(o)!==state.dlEstado)return false;
+  return true;
+}
+function itemMatchProd(name){const q=normDesc(state.dlProd);if(!q)return true;return normDesc(name).includes(q);}
+function buildExpedicion(orders){
+  const map={};const excluidos=[];const ids=new Set();
+  (orders||[]).forEach(o=>{if(o.imported_at)return;(o.items||[]).forEach((it,idx)=>{
+    if(!itemMatchProd(it.name))return;
+    const motivo=motivoExclusion(it,o.rest);
+    if(motivo){if(!isAlcachofaItem(it))excluidos.push({fecha:fmtD(o.delivery_date),rest:o.rest,prod:it.name,qty:it.qty,motivo:motivo,ref:o.ref||''});return;}
+    const visible=nombreValidado(it.name,o.rest)||nombreDescarga(it.name);const lote=''; // LOTE lo completa Gustavo con su lote de producción
+    const key=[o.delivery_date,o.rest,normDesc(visible),lote].join('|');
+    if(!map[key])map[key]={key:key,fecha:fmtD(o.delivery_date),iso:o.delivery_date,rest:o.rest,prod:visible,qty:0,lote:lote,pedidos:0,ids:[],itemRefs:[]};
+    map[key].qty+=Number(it.qty)||0;map[key].pedidos+=1;map[key].ids.push(o.client_order_id);map[key].itemRefs.push({id:o.client_order_id,idx:idx});ids.add(o.client_order_id);
+  });});
+  const rows=Object.values(map).filter(r=>r.qty>0).sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||String(a.prod).localeCompare(String(b.prod),'es'));
+  return {rows:rows,excluidos:excluidos,ids:Array.from(ids)};
+}
+function expMarcada(r){return !!(r&&state.dlItemSel[r.key]===true);}
+function alcaMarcada(r){return !!(r&&state.dlAlcaSel[r.key]===true);}
+function toggleExpItem(key,checked){state.dlItemSel[key]=!!checked;render();}
+function toggleAlcaItem(key,checked){state.dlAlcaSel[key]=!!checked;render();}
+function marcarTodosExp(v){buildExpedicion(pedidosSeleccionados()).rows.forEach(r=>{state.dlItemSel[r.key]=!!v;});render();}
+function marcarTodosAlca(v){buildAlcachofas(pedidosSeleccionados()).detail.forEach(r=>{state.dlAlcaSel[r.key]=!!v;});render();}
+// ===== Bandeja Revisar (prueba): ítems capturados que no bajan solos =====
+function escRev(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function buildRevisar(orders){
+  const out=[];
+  (orders||[]).forEach(o=>{
+    if(o.imported_at)return;
+    (o.items||[]).forEach((it,idx)=>{
+      if(!itemMatchProd(it.name))return;
+      if(isAlcachofaItem(it))return;
+      const motivo=motivoExclusion(it,o.rest);
+      const esOtros=String(it.area||'').toUpperCase()==='OTROS';
+      if(!motivo&&!esOtros)return;
+      out.push({key:o.client_order_id+'|'+idx,id:o.client_order_id,idx:idx,fecha:fmtD(o.delivery_date),iso:o.delivery_date||'',rest:o.rest||'',prod:it.name||'',qty:Number(it.qty)||0,motivo:motivo?(motivo.indexOf('No está en lista')===0?'No está en lista':motivo):'OTROS'});
+    });
+  });
+  out.sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||String(a.prod).localeCompare(String(b.prod),'es'));
+  return out;
+}
+function revMarcada(r){return !!(r&&state.dlRevSel&&state.dlRevSel[r.key]===true);}
+function toggleRevItem(key,checked){if(!state.dlRevSel)state.dlRevSel={};state.dlRevSel[key]=!!checked;render();}
+function marcarTodosRev(v){if(!state.dlRevSel)state.dlRevSel={};buildRevisar((state.orders||[]).filter(matchesDl)).forEach(r=>{state.dlRevSel[r.key]=!!v;});render();}
+function copiarRevisarMarcados(){
+  const sel=buildRevisar((state.orders||[]).filter(matchesDl)).filter(revMarcada);
+  if(!sel.length){alert('Marcá con el cuadrito los ítems que querés copiar.');return;}
+  const txt=sel.map(r=>[r.fecha,r.rest,r.prod,'',r.qty].join('\t')).join('\n');
+  const ok=()=>alert('Copiado. Pegalo en tu Excel en EXPEDICIONGENERAL, columnas D:H (FECHA EXP, RESTAURANTE, PREPARACIONES, LOTE, QTY).');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(()=>{copiarFallback(txt);ok();});}
+  else{copiarFallback(txt);ok();}
+}
+function copiarFallback(txt){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+async function quitarRevisarMarcados(){
+  const sel=buildRevisar((state.orders||[]).filter(matchesDl)).filter(revMarcada);
+  if(!sel.length){alert('Marcá con el cuadrito los ítems que ya cargaste.');return;}
+  const quitarPorPedido={};
+  sel.forEach(r=>{if(!quitarPorPedido[r.id])quitarPorPedido[r.id]=new Set();quitarPorPedido[r.id].add(r.idx);});
+  const byId={};(state.orders||[]).forEach(o=>{byId[o.client_order_id]=o;});
+  const borrar=[];const actualizar=[];
+  Object.keys(quitarPorPedido).forEach(id=>{
+    const o=byId[id];if(!o)return;
+    const restantes=(o.items||[]).filter((it,idx)=>!quitarPorPedido[id].has(idx));
+    if(!restantes.length)borrar.push(id);else actualizar.push({id:id,items:restantes});
+  });
+  const ok=await aplicarDescargaMarcados(borrar,actualizar);
+  if(ok){state.dlRevSel={};render();}
+}
+
+function alcachofaTipo(name){const n=normDesc(name);if(n.includes('flor'))return 'FLOR';if(n.includes('fondo'))return 'FONDO';return 'OTRO';}
+function fmtKg(n){return String(Math.round(Number(n)*100)/100).replace('.',',');}
+function buildAlcachofas(orders){
+  const detail=[];const ids=new Set();
+  (orders||[]).forEach(o=>{if(o.alcachofas_imported_at)return;(o.items||[]).forEach((it,idx)=>{if(!isAlcachofaItem(it)||!itemMatchProd(it.name))return;const tipo=alcachofaTipo(it.name);const peso=tipo==='FLOR'?1.25:(tipo==='FONDO'?0.75:0);const bandejas=(Number(it.qty)||0)*SB_CONFIG.alcachofaBandejasPorUnidad;detail.push({key:o.client_order_id+'|'+idx,id:o.client_order_id,idx:idx,iso:o.delivery_date,fecha:fmtD(o.delivery_date),rest:o.rest,tipo:tipo,cajas:Number(it.qty)||0,bandejas:bandejas,peso:peso,kg:Math.round(bandejas*peso*100)/100,ref:o.ref||''});ids.add(o.client_order_id);});});
+  detail.sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||String(a.tipo).localeCompare(String(b.tipo),'es'));
+  return {detail:detail,ids:Array.from(ids)};
+}
+function downloadCSVFile(csv,filename){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function pedidosLimpiables(){
+  const limite=Date.now()-SB_CONFIG.retencionDias*24*60*60*1000;
+  return (state.orders||[]).filter(o=>{
+    const est=estadoPedido(o);
+    if(est!=='IMPORTADO'&&est!=='DESCARTADO')return false;
+    const base=new Date(o.alcachofas_imported_at||o.imported_at||o.created_at||o.client_created_at||0).getTime();
+    return base>0&&base<limite;
+  });
+}
+async function limpiarImportadosViejos(){
+  const candidatos=pedidosLimpiables();
+  if(!candidatos.length){alert('No hay pedidos importados/descartados con más de '+SB_CONFIG.retencionDias+' días.');return;}
+  if(!confirm('Se borran de Supabase '+candidatos.length+' pedidos ya importados/descartados con más de '+SB_CONFIG.retencionDias+' días. Tu Excel ya tiene esos datos. ¿Seguir?'))return;
+  const ids=candidatos.map(o=>o.client_order_id).filter(Boolean);
+  if(await borrarPedidos(ids)){state.successMessage='Limpieza hecha: '+ids.length+' pedidos viejos borrados de Supabase.';render();}
+}
+function idsParaBorrar(exp,alca){return Array.from(new Set([].concat((exp&&exp.ids)||[],(alca&&alca.ids)||[])));}
+async function borrarPedidos(ids){
+  if(!ids||!ids.length)return true;
+  if(sb&&sbSession){
+    for(let i=0;i<ids.length;i+=500){
+      const {error}=await sb.from(SB_CONFIG.table).delete().in('client_order_id',ids.slice(i,i+500));
+      if(error){alert('Descargó, pero no pude borrar de Supabase: '+error.message);return false;}
+    }
+  }
+  const set=new Set(ids);
+  guardarLS(LS_CACHE,cachePedidos().filter(o=>!set.has(o.client_order_id)));
+  guardarLS(LS_PENDING,pendientes().filter(o=>!set.has(o.client_order_id)));
+  ids.forEach(id=>{delete state.dlSel[id];});
+  await cargarPedidosDescargas();
+  return true;
+}
+async function marcarCategoria(ids,campo){
+  if(!ids||!ids.length)return;
+  const ahora=new Date().toISOString();
+  const byId={};(state.orders||[]).forEach(o=>{byId[o.client_order_id]=o;});
+  if(sb&&sbSession){
+    for(const id of ids){
+      const o=Object.assign({},byId[id]||{});o[campo]=ahora;
+      const patch={};patch[campo]=ahora;patch.status=orderCompleto(o)?'importado':'parcial';
+      try{await sb.from(SB_CONFIG.table).update(patch).eq('client_order_id',id);}catch(e){console.warn(e);}
+    }
+  }
+  const set=new Set(ids);
+  const aplicar=o=>{if(!set.has(o.client_order_id))return o;const n=Object.assign({},o);n[campo]=ahora;n.status=orderCompleto(n)?'importado':'parcial';return n;};
+  guardarLS(LS_CACHE,cachePedidos().map(aplicar));
+  guardarLS(LS_PENDING,pendientes().map(aplicar));
+  ids.forEach(id=>{delete state.dlSel[id];});
+  await cargarPedidosDescargas();
+}
+async function aplicarDescargaMarcados(borrarIds,actualizar){
+  if(sb&&sbSession){
+    for(const u of (actualizar||[])){
+      const {error}=await sb.from(SB_CONFIG.table).update({items:u.items}).eq('client_order_id',u.id);
+      if(error){alert('Descargó, pero no pude actualizar un pedido en Supabase: '+error.message+'. No vuelvas a descargar lo mismo sin revisar.');return false;}
+    }
+    const ids=borrarIds||[];
+    for(let i=0;i<ids.length;i+=500){
+      const {error}=await sb.from(SB_CONFIG.table).delete().in('client_order_id',ids.slice(i,i+500));
+      if(error){alert('Descargó, pero no pude borrar de Supabase: '+error.message+'. No vuelvas a descargar lo mismo sin revisar.');return false;}
+    }
+  }
+  const delSet=new Set(borrarIds||[]);const updMap={};(actualizar||[]).forEach(u=>{updMap[u.id]=u.items;});
+  const aplicarLocal=list=>(list||[]).filter(o=>!delSet.has(o.client_order_id)).map(o=>updMap[o.client_order_id]?Object.assign({},o,{items:updMap[o.client_order_id]}):o);
+  guardarLS(LS_CACHE,aplicarLocal(cachePedidos()));
+  guardarLS(LS_PENDING,aplicarLocal(pendientes()));
+  await cargarPedidosDescargas();
+  return true;
+}
+async function aplicarQuitarItems(orders,quitarPorPedido){
+  const byId={};orders.forEach(o=>{byId[o.client_order_id]=o;});
+  const pedidosBorrar=[];const pedidosActualizar=[];
+  Object.keys(quitarPorPedido).forEach(id=>{
+    const o=byId[id];if(!o)return;
+    const restantes=(o.items||[]).filter((it,idx)=>!quitarPorPedido[id].has(idx));
+    const quedaDescargable=restantes.some(it=>isAlcachofaItem(it)?!o.alcachofas_imported_at:(!o.imported_at&&!motivoExclusion(it,o.rest)));
+    if(quedaDescargable)pedidosActualizar.push({id:id,items:restantes});else pedidosBorrar.push(id);
+  });
+  return aplicarDescargaMarcados(pedidosBorrar,pedidosActualizar);
+}
+async function descargarMarcadosYBorrar(){
+  const orders=pedidosSeleccionados();
+  const exp=buildExpedicion(orders);const alca=buildAlcachofas(orders);
+  const expSel=exp.rows.filter(expMarcada);const alcaSel=alca.detail.filter(alcaMarcada);
+  if(!expSel.length&&!alcaSel.length){alert('Marcá con el cuadrito los ítems que querés descargar.');return;}
+  const quitarPorPedido={};
+  const addQuitar=(id,idx)=>{if(!quitarPorPedido[id])quitarPorPedido[id]=new Set();quitarPorPedido[id].add(idx);};
+  if(expSel.length){
+    let csv='FECHA EXP;RESTAURANTE;PREPARACIONES;LOTE;QTY\n';
+    expSel.forEach(r=>{csv+=r.fecha+';'+r.rest+';"'+String(r.prod).replace(/"/g,'""')+'";'+r.lote+';'+r.qty+'\n';});
+    downloadCSVFile(csv,'EXPEDICION_'+hoyMadridISO()+'.csv');
+    expSel.forEach(r=>{(r.itemRefs||[]).forEach(ref=>addQuitar(ref.id,ref.idx));});
+    if(await aplicarQuitarItems(orders,quitarPorPedido)){
+      expSel.forEach(r=>{delete state.dlItemSel[r.key];});
+      if(alcaSel.length){
+        state.alcaPendiente=true;
+        state.successMessage='Descargado: '+expSel.length+' ítems de expedición. Las alcachofas bajan con el botón de abajo, para que el navegador no bloquee el segundo archivo.';
+      }else{
+        state.successMessage='Descargado: '+expSel.length+' ítems de expedición. Los no marcados quedan pendientes.';
+      }
+      render();
+    }
+    return;
+  }
+  await descargarAlcachofasPendientes();
+}
+async function descargarAlcachofasPendientes(){
+  const orders=pedidosSeleccionados();
+  const alca=buildAlcachofas(orders);
+  const alcaSel=alca.detail.filter(alcaMarcada);
+  if(!alcaSel.length){alert('No hay alcachofas marcadas para descargar.');return;}
+  let csv='FECHA;RESTAURANTE;TIPO;BANDEJAS;PESO BANDEJA;KG\n';
+  alcaSel.forEach(r=>{csv+=r.fecha+';'+r.rest+';'+r.tipo+';'+r.bandejas+';'+fmtKg(r.peso)+';'+fmtKg(r.kg)+'\n';});
+  downloadCSVFile(csv,'ALCACHOFAS_'+hoyMadridISO()+'.csv');
+  const quitarPorPedido={};
+  alcaSel.forEach(r=>{if(!quitarPorPedido[r.id])quitarPorPedido[r.id]=new Set();quitarPorPedido[r.id].add(r.idx);});
+  if(await aplicarQuitarItems(orders,quitarPorPedido)){
+    alcaSel.forEach(r=>{delete state.dlAlcaSel[r.key];});
+    state.alcaPendiente=false;
+    state.successMessage='Descargado: '+alcaSel.length+' ítems de alcachofas. Los no marcados quedan pendientes.';
+    render();
+  }
+}
+async function descargarTodoYBorrar(){return descargarMarcadosYBorrar();}
+async function descargarExpedicion(){return descargarMarcadosYBorrar();}
+async function descargarAlcachofas(){return descargarMarcadosYBorrar();}
+async function descartarPedido(id){
+  if(!confirm('¿Descartar este pedido? Queda marcado, no se borra el registro.'))return;
+  if(sb&&sbSession){try{await sb.from(SB_CONFIG.table).update({status:'descartado'}).eq('client_order_id',id);}catch(e){}}
+  guardarLS(LS_PENDING,pendientes().filter(o=>o.client_order_id!==id));
+  guardarLS(LS_CACHE,cachePedidos().map(o=>o.client_order_id===id?Object.assign({},o,{status:'descartado'}):o));
+  await cargarPedidosDescargas();render();
+}
+function lockSvg(){return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>';}
+
+
+function horaActual(){const d=new Date();const p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+async function actualizarDescargasUI(){
+  if(state.actualizando)return;
+  state.actualizando=true;render();
+  try{await syncPendientes();await cargarPedidosDescargas();}catch(e){console.warn(e);}
+  state.actualizando=false;
+  state.successMessage='Actualizado '+horaActual()+': '+(state.orders||[]).length+' pedidos.';
+  render();
+}
+function renderDescargas(){
+  if(!state.authDescargas){
+    app.innerHTML='<div class="view-nav-bar"><button type="button" class="btn-soft-back" onclick="cerrarDescargas()">← Salir</button><div class="nav-rest-badge"><h2 class="nav-rest-title">Descargas</h2></div></div>'+
+    '<div class="pin-box"><p class="dl-title">Entrar</p><p class="dl-status" style="margin:0 0 0.7rem">Solo para vos. El personal no usa esta pantalla.</p><label style="font-size:0.78rem;font-weight:600">Email Supabase</label><input id="dl-email" type="email" placeholder="tu@email.com" autocomplete="username"><label style="font-size:0.78rem;font-weight:600;margin-top:0.5rem;display:block">Contraseña</label><input id="dl-pass" type="password" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')loginDescargasAuth()"><button type="button" class="dl-btn dark" style="margin-top:0.7rem;width:100%" onclick="loginDescargasAuth()">Entrar</button><p class="dl-status">Con este login ves y descargás pedidos de todos los restaurantes.</p><p class="dl-status">'+state.syncTxt+'</p></div>';
+    return;
+  }
+  const orders=(state.orders||[]).filter(matchesDl);
+  const seleccionados=orders.filter(pedidoSeleccionado);
+  const exp=buildExpedicion(orders);const alca=buildAlcachofas(orders);const rev=buildRevisar(orders);const rests=Object.keys(RESTAURANTS_CONFIG);const restOptions='<option value="">Todos</option>'+rests.map(r=>'<option value="'+r+'"'+(state.dlRest===r?' selected':'')+'>'+r+'</option>').join('');
+  const pend=pendientes().length;
+  const limpiables=pedidosLimpiables().length;
+  app.innerHTML='<div class="view-nav-bar"><button type="button" class="btn-soft-back" onclick="cerrarDescargas()">← Salir</button><div class="nav-rest-badge"><h2 class="nav-rest-title">Descargas</h2></div><button type="button" class="dl-btn light" title="Sube pendientes y vuelve a leer Supabase ahora" onclick="actualizarDescargasUI()"'+(state.actualizando?' disabled style="opacity:0.6"':'')+'>'+(state.actualizando?'↻ Actualizando…':'↻ Actualizar')+'</button><button type="button" class="dl-btn light" onclick="salirDescargasAuth()">Cerrar sesión</button></div>'+
+  (state.successMessage?'<div class="toast-msg success"><div>'+state.successMessage+'</div><button type="button" class="toast-close" onclick="state.successMessage=\'\';render()">×</button></div>':'')+
+  '<div class="dl-card"><div class="dl-title">Filtro</div><div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.6rem"><select id="dlRest" onchange="state.dlRest=this.value;render()">'+restOptions+'</select><label style="font-size:0.72rem;color:var(--text-muted)">Entrega desde <input type="date" value="'+state.dlEntregaDesde+'" onchange="state.dlEntregaDesde=this.value;render()"></label><label style="font-size:0.72rem;color:var(--text-muted)">hasta <input type="date" value="'+state.dlEntregaHasta+'" onchange="state.dlEntregaHasta=this.value;render()"></label></div><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.6rem">'+state.syncTxt+(state.ultimaLectura?' Última lectura: '+state.ultimaLectura+'.':'')+(state.actualizando?' Chequeando…':'')+'</div><button type="button" class="dl-btn dark" onclick="descargarMarcadosYBorrar()">Descargar marcados y borrar</button>'+(state.alcaPendiente?'<div style="margin-top:0.5rem"><button type="button" class="dl-btn gold" onclick="descargarAlcachofasPendientes()">Descargar alcachofas y borrar</button></div>':'')+'<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.45rem">Solo baja lo marcado con el cuadrito. Lo no marcado queda pendiente.</div></div>'+'<div class="dl-card"><div class="dl-title">Detalle expedición ('+exp.rows.filter(expMarcada).length+' de '+exp.rows.length+' marcados)</div><div style="display:flex;gap:0.4rem;margin-top:0.5rem"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(false)">Ninguno</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>FECHA EXP</th><th>RESTAURANTE</th><th>PREPARACIONES</th><th>LOTE</th><th>QTY</th></tr></thead><tbody>'+exp.rows.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(expMarcada(r)?' checked':'')+' onchange="toggleExpItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+r.rest+'</td><td>'+r.prod+'</td><td>'+(r.lote||'')+'</td><td>'+r.qty+'</td></tr>').join('')+'</tbody></table></div></div>'+
+  '<div class="dl-card"><div class="dl-title">Detalle alcachofas ('+alca.detail.filter(alcaMarcada).length+' de '+alca.detail.length+' marcados)</div><div style="display:flex;gap:0.4rem;margin-top:0.5rem"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosAlca(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosAlca(false)">Ninguno</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>Entrega</th><th>Restaurante</th><th>Tipo</th><th>Cajas</th><th>Bandejas</th><th>KG</th><th>Ref</th></tr></thead><tbody>'+alca.detail.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(alcaMarcada(r)?' checked':'')+' onchange="toggleAlcaItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+r.rest+'</td><td>'+r.tipo+'</td><td>'+r.cajas+'</td><td>'+r.bandejas+'</td><td>'+r.kg+'</td><td>'+r.ref+'</td></tr>').join('')+'</tbody></table></div></div>'+
+  '<div class="dl-card"><div class="dl-title">Revisar (no baja solo): '+rev.length+'</div><div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem">Ítems que la app capturó pero no están en tu lista de validación, más los de OTROS. Copialos a tu Excel y después quitalos de acá.</div>'+(rev.length?'<div style="display:flex;gap:0.4rem;margin-top:0.5rem;flex-wrap:wrap"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosRev(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosRev(false)">Ninguno</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="copiarRevisarMarcados()">Copiar marcados para Excel</button><button type="button" class="dl-btn dark" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="quitarRevisarMarcados()">Ya lo cargué: quitar marcados</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>FECHA</th><th>RESTAURANTE</th><th>PRODUCTO</th><th>QTY</th><th>MOTIVO</th></tr></thead><tbody>'+rev.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(revMarcada(r)?' checked':'')+' onchange="toggleRevItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+escRev(r.rest)+'</td><td>'+escRev(r.prod)+'</td><td>'+r.qty+'</td><td>'+escRev(r.motivo)+'</td></tr>').join('')+'</tbody></table></div>':'<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted)">Nada para revisar.</div>')+'</div>'+
+  '';
+}
 
 function fmtD(d) {
   if (!d) return '';
@@ -980,40 +1470,29 @@ function nombreCortoWA(name, area) {
 function restDraftKey(rest) { return 'restDraft_' + (rest || state.selRest || ''); }
 
 function persistRestDraft() {
-  try {
-    const rest = state.selRest;
-    if (!rest) return;
-    const payload = {
-      cart: state.cart || [],
-      deliveryDate: state.deliveryDate || '',
-      entregaTarde: !!state.entregaTarde,
-      orderNote: state.orderNote || '',
-      metropolisPlanta: state.metropolisPlanta || '',
-      restOrderPanel: state.restOrderPanel || 'CATALOGO'
-    };
-    localStorage.setItem(restDraftKey(rest), JSON.stringify(payload));
-  } catch (e) {}
+  // Sin borrador: si sale sin enviar, no queda nada guardado.
+  try { localStorage.removeItem(restDraftKey(state.selRest)); } catch (e) {}
+  state.draftSavedAt = null;
+  state.draftRestored = false;
 }
 
 function loadRestDraft(rest) {
-  try {
-    const raw = localStorage.getItem(restDraftKey(rest));
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    if (d && Array.isArray(d.cart) && d.cart.length) {
-      state.cart = d.cart;
-      state.deliveryDate = d.deliveryDate || state.deliveryDate || '';
-      state.entregaTarde = !!d.entregaTarde;
-      state.orderNote = d.orderNote || '';
-      state.metropolisPlanta = d.metropolisPlanta || '';
-      state.restOrderPanel = d.restOrderPanel || 'CATALOGO';
-    }
-  } catch (e) {}
+  // Sin borrador: cada entrada arranca con el pedido vacío.
+  clearRestDraft(rest);
+  state.cart = [];
+  state.deliveryDate = '';
+  state.entregaTarde = false;
+  state.orderNote = '';
+  state.metropolisPlanta = '';
+  state.restOrderPanel = 'CATALOGO';
 }
 
 function clearRestDraft(rest) {
   try { localStorage.removeItem(restDraftKey(rest || state.selRest)); } catch (e) {}
+  state.draftSavedAt = null;
+  state.draftRestored = false;
 }
+function horaDe(ts) { const d = new Date(ts); const p = n => String(n).padStart(2, '0'); return p(d.getHours()) + ':' + p(d.getMinutes()); }
 
 // ── ACTUALIZACIÓN RÁPIDA EN EL DOM (SIN SALTO DE PANTALLA) ──
 function fastUpdateCatalogDOM(name, area) {
@@ -1063,7 +1542,7 @@ function fastUpdateCatalogDOM(name, area) {
       floatBar.id = 'floating-bar';
       floatBar.className = 'floating-action-bar';
       floatBar.innerHTML = `
-        <button type="button" class="floating-checkout-btn" onclick="state.restOrderPanel='PRECHECK';render()">
+        <button type="button" class="floating-checkout-btn" onclick="state.restOrderPanel='PRECHECK';state._irArriba=true;render()">
           <span class="floating-checkout-badge" id="float-badge">${totalCount} ${totalCount === 1 ? 'ítem' : 'ítems'}</span>
           <span>Revisar y Enviar Pedido →</span>
         </button>
@@ -1215,7 +1694,7 @@ function sortItemsAlf(arr){
     return String(a.name||'').localeCompare(String(b.name||''), 'es', {sensitivity:'base'});
   });
 }
-function buildWhatsAppOrderText() {
+function buildWhatsAppOrderText(ref) {
   const rest = state.selRest || '';
   const fecha = fechaConDia(state.deliveryDate);
   const planta = state.selRest === 'METROPOLIS' && state.metropolisPlanta ? ('\nPlanta: ' + state.metropolisPlanta) : '';
@@ -1258,6 +1737,12 @@ function buildWhatsAppOrderText() {
   return lines.join('\n').trim();
 }
 async function submitRestOrder(){
+  if(state.deliveryDate&&state.deliveryDate<fechaMinimaEntrega()){
+    state.deliveryDate=fechaMinimaEntrega();
+    alert('Desde las 19:00 el pedido es para mañana. La fecha quedó puesta en mañana.');
+    render();
+    return;
+  }
   if(!state.deliveryDate){
     const d=document.querySelector('input[type="date"]');
     if(d){d.style.borderColor='#b91c1c';d.style.boxShadow='0 0 0 3px rgba(185,28,28,.25)';d.focus();}
@@ -1266,7 +1751,13 @@ async function submitRestOrder(){
   }
   if(!state.cart || !state.cart.length){ alert('No hay productos en el pedido'); return; }
   if(state.selRest==='METROPOLIS' && !state.metropolisPlanta){ alert('Elegí la planta'); return; }
+  if(state.enviando) return;
+  state.enviando = true;
+  const order = crearPedidoLocal();
   const text = buildWhatsAppOrderText();
+  order.wa_text = text;
+  guardarPendiente(order);
+  syncPendientes();
   const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
   window.open(url, '_blank');
   state.cart=[];
@@ -1278,11 +1769,36 @@ async function submitRestOrder(){
   clearRestDraft(state.selRest);
   state.authRest=true;
   state.successMessage='';
+  state.enviando = false;
   render();
+  chequearVersionNueva();
 }
 
 
 const app = document.getElementById('app');
+
+function ajustarSticky(){
+  try{
+    const nav=document.querySelector('.view-nav-bar');
+    const tabs=document.querySelector('.capsule-tabs');
+    const root=document.documentElement.style;
+    if(nav){const v=nav.offsetHeight;const cur=parseInt(root.getPropertyValue('--nav-h'))||0;if(Math.abs(v-cur)>1)root.setProperty('--nav-h', v+'px');}
+    if(tabs){const v=tabs.offsetHeight;const cur=parseInt(root.getPropertyValue('--tabs-h'))||0;if(Math.abs(v-cur)>1)root.setProperty('--tabs-h', v+'px');}
+  }catch(e){}
+}
+function irArribaCatalogo(){
+  try{
+    const list=document.querySelector('.catalog-list');
+    if(!list){window.scrollTo(0,0);return;}
+    const nav=document.querySelector('.view-nav-bar');
+    const tabs=document.querySelector('.capsule-tabs');
+    const sticky=document.querySelector('.catalog-sticky-top');
+    const offset=(nav?nav.offsetHeight:0)+(tabs?tabs.offsetHeight:0)+(sticky?sticky.offsetHeight:0);
+    const y=list.getBoundingClientRect().top+(window.scrollY||0)-offset;
+    window.scrollTo(0,Math.max(0,y));
+  }catch(e){window.scrollTo(0,0);}
+}
+if(!window.__stickyResize){window.__stickyResize=true;window.addEventListener('resize',()=>requestAnimationFrame(ajustarSticky));}
 
 function render() {
   const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -1296,15 +1812,19 @@ function render() {
   if (oldFloat) oldFloat.remove();
 
   app.innerHTML = '';
-  if (!state.authRest) {
+  if (state.view === 'DESCARGAS') {
+    renderDescargas();
+  } else if (!state.authRest) {
     renderRestaurantSelector();
   } else {
     renderRestaurantCatalog();
   }
 
-  window.scrollTo(0, scrollY);
+  const irArriba=!!state._irArriba; state._irArriba=false;
+  if(!irArriba) window.scrollTo(0, scrollY);
   requestAnimationFrame(() => {
-    window.scrollTo(0, scrollY);
+    if(irArriba){ajustarSticky();irArribaCatalogo();}
+    else window.scrollTo(0, scrollY);
     try{
       const sc = document.querySelector('.sub-tabs-scroller');
       if(sc && tabsScroll) sc.scrollLeft = tabsScroll;
@@ -1312,6 +1832,7 @@ function render() {
     if(state.authRest && state.restOrderPanel === 'CATALOGO'){
       scrollActiveCategoryTabIntoView();
     }
+    ajustarSticky();
   });
 }
 
@@ -1322,14 +1843,13 @@ function renderRestaurantSelector() {
   app.innerHTML = `
   <div class="app-header">
     <div class="brand-title-row">
-      
+      <button type="button" class="home-lock-btn" aria-label="Descargas" title="Descargas" onclick="openDescargas()">${lockSvg()}</button>
       <h1 class="brand-title">Pedidos</h1>
     </div>
     <p class="brand-subtitle">Vía WhatsApp · Zonas</p>
     <div class="home-gold-line" aria-hidden="true"></div>
   </div>
 
-  <div class="home-notice-bar">Al terminar, podés cerrar la pestaña.</div>
 
   <div class="luxury-card">
     <p style="font-size:0.72rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.14em; text-align:center; margin-bottom:0.15rem;">
@@ -1358,7 +1878,12 @@ function entrarRest(r) {
 }
 
 function salirRest() {
+  clearRestDraft(state.selRest || state.lockedRest);
   state.cart = [];
+  state.deliveryDate = '';
+  state.entregaTarde = false;
+  state.orderNote = '';
+  state.metropolisPlanta = '';
   state.searchQuery = '';
   if(state.lockedRest){
     state.selRest = state.lockedRest;
@@ -1412,30 +1937,24 @@ function renderRestaurantCatalog() {
     </button>`}
     <div class="nav-rest-badge">
       <h2 class="nav-rest-title">${state.selRest}</h2>
-      <div class="rest-version-mark">V20.11.26</div>
+      <div class="rest-version-mark">V16.12.26</div>
     </div>
   </div>
 
-  ${state.successMessage ? `
-    <div class="toast-msg success">
-      <div><strong>✓ Éxito:</strong> ${state.successMessage}</div>
-      <button type="button" class="toast-close" onclick="state.successMessage='';render()">×</button>
-    </div>
-  ` : ''}
 
   <div class="capsule-tabs">
-    <button type="button" class="capsule-tab-btn ${state.restOrderPanel === 'CATALOGO' ? 'active' : ''}" onclick="state.restOrderPanel='CATALOGO';render()">
+    <button type="button" class="capsule-tab-btn ${state.restOrderPanel === 'CATALOGO' ? 'active' : ''}" onclick="state.restOrderPanel='CATALOGO';state._irArriba=true;render()">
       📖 Catálogo
     </button>
-    <button type="button" id="tab-precheck-btn" class="capsule-tab-btn ${state.restOrderPanel === 'PRECHECK' ? 'active' : ''} ${cartCount > 0 ? 'tab-accent' : ''}" onclick="state.restOrderPanel='PRECHECK';render()">
+    <button type="button" id="tab-precheck-btn" class="capsule-tab-btn ${state.restOrderPanel === 'PRECHECK' ? 'active' : ''} ${cartCount > 0 ? 'tab-accent' : ''}" onclick="state.restOrderPanel='PRECHECK';state._irArriba=true;render()">
       🛒 Resumen ${cartCount > 0 ? `(${cartCount})` : ''}
     </button>
   </div>
 
   ${state.restOrderPanel === 'PRECHECK' ? `
     <div class="luxury-card">
+      <p style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.14em;margin:0 0 0.45rem">Resumen del pedido</p>
       <div class="precheck-sticky">
-      <p style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.14em;margin:0 0 0.65rem">Resumen del pedido</p>
 
       <div style="margin-bottom:0.65rem;">
         <label style="font-size:0.68rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; display:block; margin-bottom:0.28rem;">
@@ -1443,16 +1962,11 @@ function renderRestaurantCatalog() {
         </label>
         <div class="date-selector-luxury">
           <div class="date-day-pill" id="date-day-label">${soloDiaSemana(state.deliveryDate)}</div>
-          <input type="date" class="date-input-luxury" value="${state.deliveryDate}" 
-                 onchange="state.deliveryDate=this.value;persistRestDraft();document.getElementById('date-day-label').innerText=soloDiaSemana(this.value)">
+          <input type="date" class="date-input-luxury" value="${state.deliveryDate}" min="${fechaMinimaEntrega()}"
+                 onchange="cambiarFechaEntrega(this)" onclick="abrirCalendario()">
         </div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem">Desde las 19:00, la entrega es para mañana.</div>
       </div>
-
-      <div class="precheck-actions">
-        <button type="button" class="btn-enviar-wa" onclick="submitRestOrder()">Enviar WhatsApp</button>
-        <button type="button" class="btn-borrar-pedido" onclick="clearRestPedido()">Borrar pedido</button>
-      </div>
-      <button type="button" class="btn-volver-catalogo" onclick="state.restOrderPanel='CATALOGO';render()">← Volver al catálogo</button>
 
       ${state.selRest === 'LIBRARY' ? `
         <label style="display:flex; align-items:center; gap:0.55rem; margin-bottom:1rem; font-size:0.84rem; cursor:pointer; font-weight:500;">
@@ -1471,7 +1985,13 @@ function renderRestaurantCatalog() {
         </div>
       ` : ''}
 
+      <div class="precheck-actions">
+        <button type="button" class="btn-enviar-wa" onclick="submitRestOrder()">Enviar WhatsApp</button>
+        <button type="button" class="btn-borrar-pedido" onclick="clearRestPedido()">Borrar pedido</button>
+      </div>
+
       </div><!-- /precheck-sticky -->
+
 
       <div class="precheck-products-block" style="margin-bottom:0.85rem;">
         <label style="font-size:0.68rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em;">Productos seleccionados</label>
@@ -1550,7 +2070,7 @@ function renderRestaurantCatalog() {
             const area = tabToItemArea(tb);
             const count = categoryItemCount[area] || 0;
             return `
-            <button type="button" class="category-pill ${state.activeTab === tb ? 'active' : ''}" data-tab-area="${area}" onclick="state.activeTab='${tb}';render()">
+            <button type="button" class="category-pill ${state.activeTab === tb ? 'active' : ''}" data-tab-area="${area}" onclick="state.activeTab='${tb}';state._irArriba=true;render()">
               ${tabLabel(tb)}
               ${count > 0 ? `<span class="category-badge-dot">${count}</span>` : ''}
             </button>`;
@@ -1614,7 +2134,7 @@ function renderRestaurantCatalog() {
 
     ${cartCount > 0 ? `
       <div class="floating-action-bar" id="floating-bar">
-        <button type="button" class="floating-checkout-btn" onclick="state.restOrderPanel='PRECHECK';render()">
+        <button type="button" class="floating-checkout-btn" onclick="state.restOrderPanel='PRECHECK';state._irArriba=true;render()">
           <span class="floating-checkout-badge" id="float-badge">${cartCount} ${cartCount === 1 ? 'ítem' : 'ítems'}</span>
           <span>Revisar y Enviar Pedido →</span>
         </button>
@@ -1626,6 +2146,10 @@ function renderRestaurantCatalog() {
 
 
 
+initSupabase();
+window.addEventListener('online', function(){syncPendientes();});
+setInterval(function(){syncPendientes();if(state.view==='DESCARGAS'&&state.authDescargas){cargarPedidosDescargas().then(function(){if(state.view==='DESCARGAS')render();});}},30000);
+syncPendientes();
 state.lockedRest = restFromUrl();
 if(state.lockedRest){
   state.selRest = state.lockedRest;
@@ -1636,12 +2160,26 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V20.11.26';
+const APP_VERSION = 'V16.12.26-SB';
+
+// Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
+function chequearVersionNueva(){
+  try{
+    if((state.cart||[]).some(i=>(Number(i.qty)||0)>0))return;
+    fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store'})
+      .then(r=>r.text())
+      .then(t=>{const m=t.match(/APP_VERSION\s*=\s*'([^']+)'/);if(m&&m[1]!==APP_VERSION)location.reload();})
+      .catch(()=>{});
+  }catch(e){}
+}
+setTimeout(chequearVersionNueva,3000);
+setInterval(chequearVersionNueva,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chequearVersionNueva();});
 
 
 function normDesc(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
 
 </script>
-<div class="app-version-badge" id="app-version-badge">V20.11.26</div>
+
 </body>
 </html>
