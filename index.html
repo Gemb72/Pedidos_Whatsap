@@ -1123,7 +1123,8 @@ async function openDescargas(){state.view='DESCARGAS';state.dlCreadoDesde='';sta
 async function cerrarDescargas(){await cerrarSesionDescargas();state.view='PEDIDO';render();}
 function orderTieneExpedicion(o){return (o.items||[]).some(it=>!motivoExclusion(it,o.rest));}
 function orderTieneAlcachofas(o){return (o.items||[]).some(it=>isAlcachofaItem(it));}
-function expedicionHecha(o){return !!o.imported_at||!orderTieneExpedicion(o);}
+function orderTieneRevisar(o){return (o.items||[]).some(it=>!isAlcachofaItem(it)&&(motivoExclusion(it,o.rest)||String(it.area||'').toUpperCase()==='OTROS'));}
+function expedicionHecha(o){return !!o.imported_at||(!orderTieneExpedicion(o)&&!orderTieneRevisar(o));}
 function alcachofasHechas(o){return !!o.alcachofas_imported_at||!orderTieneAlcachofas(o);}
 function orderCompleto(o){return expedicionHecha(o)&&alcachofasHechas(o);}
 function estadoPedido(o){
@@ -2160,7 +2161,7 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V17.12.26-SB';
+const APP_VERSION = 'V17.12.26-SB.1';
 
 // Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
 function chequearVersionNueva(){
