@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pedidos WA V17.12.26 · Supabase</title>
+<title>Pedidos WA V21.12.26 · Supabase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -838,7 +838,13 @@ body {
 .pin-box{max-width:360px;margin:1.5rem auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;}
 .pin-box input{width:100%;padding:0.7rem;border:1px solid var(--border);border-radius:10px;font-size:1rem;}
 
-.dl-filters{display:flex;flex-wrap:wrap;gap:0.4rem}.dl-filters select,.dl-filters input{padding:0.45rem;border-radius:10px;border:1px solid var(--border);background:#fff}.dl-table{width:100%;border-collapse:collapse;font-size:0.78rem}.dl-table th{text-align:left;padding:0.3rem;border-bottom:1px solid var(--border)}.dl-table td{padding:0.3rem;border-bottom:1px solid #eee;vertical-align:top}.dl-actions{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem}.dl-btn.light{background:#fff;border:1px solid var(--border);color:var(--text-main)}.dl-status{font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem}.dl-counts{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.4rem 0}.dl-count{background:var(--surface-subtle);border:1px solid var(--border);border-radius:999px;padding:0.25rem 0.55rem;font-size:0.75rem;font-weight:600}.lock-nav-btn{width:34px;height:34px;border:1px solid var(--border);background:var(--surface);border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dl-filters{display:flex;flex-wrap:wrap;gap:0.4rem}.dl-filters select,.dl-filters input{padding:0.45rem;border-radius:10px;border:1px solid var(--border);background:#fff}.dl-table{width:100%;border-collapse:collapse;font-size:0.78rem}.dl-table th{text-align:left;padding:0.3rem;border-bottom:1px solid var(--border)}.dl-table td{padding:0.3rem;border-bottom:1px solid #eee;vertical-align:top}.dl-actions{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem}.dl-btn.light{background:#fff;border:1px solid var(--border);color:var(--text-main)}
+.dl-fixed-head{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg-main);background-image:var(--bg-gradient);border-bottom:1px solid var(--border);box-shadow:0 6px 18px -10px rgba(20,20,20,.25)}
+.dl-fixed-inner{width:calc(100% - 2rem);max-width:620px;margin:0 auto;padding:0.6rem 0 0.2rem}
+.dl-fixed-head .dl-card{margin-bottom:0.6rem}
+.dl-body{width:100%}
+.dl-btn:disabled{opacity:0.45;cursor:not-allowed}
+.dl-dl-btns{display:flex;flex-wrap:wrap;gap:0.5rem}.dl-status{font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem}.dl-counts{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.4rem 0}.dl-count{background:var(--surface-subtle);border:1px solid var(--border);border-radius:999px;padding:0.25rem 0.55rem;font-size:0.75rem;font-weight:600}.lock-nav-btn{width:34px;height:34px;border:1px solid var(--border);background:var(--surface);border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .rest-version-mark {
     font-size: 0.62rem;
     font-weight: 500;
@@ -1058,8 +1064,10 @@ function nombreDescarga(name){
   return name;
 }
 function crearPedidoLocal(){
+  const oid=uuidPedido();
   const items=(state.cart||[]).filter(i=>Number(i.qty)>0).map(i=>({name:i.name,area:i.area||'',zona:waGrupo(i.name,i.area),nombreWA:nombreCortoWA(i.name,i.area),qty:Number(i.qty)||0}));
-  return {client_order_id:uuidPedido(),ref:refPedido(),rest:state.selRest,delivery_date:state.deliveryDate,turno:state.entregaTarde?'TARDE':'',planta:state.metropolisPlanta||'',note:state.orderNote||'',items:items,client_created_at:new Date().toISOString(),status:'nuevo',origen:'local'};
+  const conUid=sellarUids({client_order_id:oid,items:items},items);
+  return {client_order_id:oid,ref:refPedido(),rest:state.selRest,delivery_date:state.deliveryDate,turno:state.entregaTarde?'TARDE':'',planta:state.metropolisPlanta||'',note:state.orderNote||'',items:conUid,client_created_at:new Date().toISOString(),status:'nuevo',origen:'local'};
 }
 function guardarPendiente(order){const p=pendientes();p.push(order);guardarLS(LS_PENDING,p);actualizarSyncTxt();}
 function initSupabase(){if(sb)return sb;try{if(window.supabase&&SB_CONFIG.url&&SB_CONFIG.anonKey){sb=window.supabase.createClient(SB_CONFIG.url,SB_CONFIG.anonKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});}}catch(e){sb=null;}return sb;}
@@ -1152,6 +1160,54 @@ function matchesDl(o){
   return true;
 }
 function itemMatchProd(name){const q=normDesc(state.dlProd);if(!q)return true;return normDesc(name).includes(q);}
+
+// ===== V21.12.26: identidad estable de ítem + orden por zona de guardado =====
+// Antes, alcachofas y Revisar se identificaban por posición (idx) dentro del pedido.
+// Al descargar expedición, los ítems restantes se reindexan y las claves viejas dejaban
+// de coincidir: las alcachofas tildadas perdían el tilde. La clave estable usa
+// pedido + nombre normalizado + ocurrencia, y se sella en el ítem (_uid) al crear el
+// pedido y al quitar ítems, para que sobreviva a cualquier reindexado.
+function itemUid(o,it,idx){
+  if(it&&it._uid)return String(it._uid);
+  const nn=normDesc((it&&it.name)||'');
+  let occ=0;const items=(o&&o.items)||[];
+  for(let i=0;i<idx;i++){if(normDesc((items[i]&&items[i].name)||'')===nn)occ++;}
+  return String((o&&o.client_order_id)||'')+'|'+nn+'|'+occ;
+}
+function sellarUids(o,items){
+  return (items||[]).map(function(it,idx){return it&&it._uid?it:Object.assign({},it,{_uid:itemUid(o,it,idx)});});
+}
+function zonaDescarga(rest,name,area,zonaGuardada){
+  if(zonaGuardada)return String(zonaGuardada);
+  const map=(typeof WA_GRUPO_POR_REST!=='undefined'&&WA_GRUPO_POR_REST[rest])||{};
+  if(map[name])return map[name];
+  const a=String(area||'').toUpperCase();
+  if(a==='ALCACHOFAS'||String(name||'').toLowerCase().includes('alcachofa'))return 'ALCACHOFAS';
+  if(a==='HELADOS'||a==='HELADOS+')return 'HELADOS';
+  if(a==='PANADERIA')return 'PANADERIA';
+  if(a==='BEBIDAS')return 'BEBIDAS';
+  if(a==='POSTRES')return 'POSTRES';
+  if(a==='CARNES'||a==='CARNES+')return a;
+  return area||'OTROS';
+}
+// Orden de guardado pedido por Gustavo: CONGELADOR, CARNE, PREPARACION, HELADERIA,
+// PANADERIA; después el resto de zonas conocidas; sin zona al final. Solo orden, sin títulos.
+function zonaRank(z){
+  const zz=String(z||'').trim();
+  if(zz==='CONGELADOR')return 0;
+  if(zz==='Cámara de CARNES'||zz==='CARNES'||zz==='CARNES+')return 1;
+  if(zz==='Cámara de PREPARACION')return 2;
+  if(zz==='HELADOS'||zz==='HELADOS+')return 3;
+  if(zz==='PANADERIA')return 4;
+  if(!zz||zz==='OTROS'||zz==='OTRO'||zz==='SIN DEFINIR')return 999;
+  const zo=(typeof ZONE_ORDER!=='undefined'&&ZONE_ORDER)||[];
+  const i=zo.indexOf(zz);
+  return i>=0?10+i:500;
+}
+function cmpZonaProd(a,b){
+  return (zonaRank(a.zona)-zonaRank(b.zona))||String(a.prod).localeCompare(String(b.prod),'es');
+}
+
 function buildExpedicion(orders){
   const map={};const excluidos=[];const ids=new Set();
   (orders||[]).forEach(o=>{if(o.imported_at)return;(o.items||[]).forEach((it,idx)=>{
@@ -1160,10 +1216,10 @@ function buildExpedicion(orders){
     if(motivo){if(!isAlcachofaItem(it))excluidos.push({fecha:fmtD(o.delivery_date),rest:o.rest,prod:it.name,qty:it.qty,motivo:motivo,ref:o.ref||''});return;}
     const visible=nombreValidado(it.name,o.rest)||nombreDescarga(it.name);const lote=''; // LOTE lo completa Gustavo con su lote de producción
     const key=[o.delivery_date,o.rest,normDesc(visible),lote].join('|');
-    if(!map[key])map[key]={key:key,fecha:fmtD(o.delivery_date),iso:o.delivery_date,rest:o.rest,prod:visible,qty:0,lote:lote,pedidos:0,ids:[],itemRefs:[]};
+    if(!map[key])map[key]={key:key,fecha:fmtD(o.delivery_date),iso:o.delivery_date,rest:o.rest,prod:visible,qty:0,lote:lote,pedidos:0,ids:[],itemRefs:[],zona:zonaDescarga(o.rest,it.name,it.area,it.zona)};
     map[key].qty+=Number(it.qty)||0;map[key].pedidos+=1;map[key].ids.push(o.client_order_id);map[key].itemRefs.push({id:o.client_order_id,idx:idx});ids.add(o.client_order_id);
   });});
-  const rows=Object.values(map).filter(r=>r.qty>0).sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||String(a.prod).localeCompare(String(b.prod),'es'));
+  const rows=Object.values(map).filter(r=>r.qty>0).sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||cmpZonaProd(a,b));
   return {rows:rows,excluidos:excluidos,ids:Array.from(ids)};
 }
 function expMarcada(r){return !!(r&&state.dlItemSel[r.key]===true);}
@@ -1184,10 +1240,10 @@ function buildRevisar(orders){
       const motivo=motivoExclusion(it,o.rest);
       const esOtros=String(it.area||'').toUpperCase()==='OTROS';
       if(!motivo&&!esOtros)return;
-      out.push({key:o.client_order_id+'|'+idx,id:o.client_order_id,idx:idx,fecha:fmtD(o.delivery_date),iso:o.delivery_date||'',rest:o.rest||'',prod:it.name||'',qty:Number(it.qty)||0,motivo:motivo?(motivo.indexOf('No está en lista')===0?'No está en lista':motivo):'OTROS'});
+      out.push({key:itemUid(o,it,idx),id:o.client_order_id,idx:idx,fecha:fmtD(o.delivery_date),iso:o.delivery_date||'',rest:o.rest||'',prod:it.name||'',qty:Number(it.qty)||0,zona:zonaDescarga(o.rest,it.name,it.area,it.zona),motivo:motivo?(motivo.indexOf('No está en lista')===0?'No está en lista':motivo):'OTROS'});
     });
   });
-  out.sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||String(a.prod).localeCompare(String(b.prod),'es'));
+  out.sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||cmpZonaProd(a,b));
   return out;
 }
 function revMarcada(r){return !!(r&&state.dlRevSel&&state.dlRevSel[r.key]===true);}
@@ -1205,14 +1261,16 @@ function copiarFallback(txt){const ta=document.createElement('textarea');ta.valu
 async function quitarRevisarMarcados(){
   const sel=buildRevisar((state.orders||[]).filter(matchesDl)).filter(revMarcada);
   if(!sel.length){alert('Marcá con el cuadrito los ítems que ya cargaste.');return;}
+  if(!haySesionDescargas())return;
   const quitarPorPedido={};
   sel.forEach(r=>{if(!quitarPorPedido[r.id])quitarPorPedido[r.id]=new Set();quitarPorPedido[r.id].add(r.idx);});
   const byId={};(state.orders||[]).forEach(o=>{byId[o.client_order_id]=o;});
   const borrar=[];const actualizar=[];
   Object.keys(quitarPorPedido).forEach(id=>{
     const o=byId[id];if(!o)return;
-    const restantes=(o.items||[]).filter((it,idx)=>!quitarPorPedido[id].has(idx));
-    if(!restantes.length)borrar.push(id);else actualizar.push({id:id,items:restantes});
+    const restantes=sellarUids(o,(o.items||[]).filter((it,idx)=>!quitarPorPedido[id].has(idx)));
+    // Quitar Revisar nunca debe borrar ítems descargables que queden en el pedido.
+    if(restantes.some(it=>itemPendienteDescarga(it,o)))actualizar.push({id:id,items:restantes});else borrar.push(id);
   });
   const ok=await aplicarDescargaMarcados(borrar,actualizar);
   if(ok){state.dlRevSel={};render();}
@@ -1222,7 +1280,7 @@ function alcachofaTipo(name){const n=normDesc(name);if(n.includes('flor'))return
 function fmtKg(n){return String(Math.round(Number(n)*100)/100).replace('.',',');}
 function buildAlcachofas(orders){
   const detail=[];const ids=new Set();
-  (orders||[]).forEach(o=>{if(o.alcachofas_imported_at)return;(o.items||[]).forEach((it,idx)=>{if(!isAlcachofaItem(it)||!itemMatchProd(it.name))return;const tipo=alcachofaTipo(it.name);const peso=tipo==='FLOR'?1.25:(tipo==='FONDO'?0.75:0);const bandejas=(Number(it.qty)||0)*SB_CONFIG.alcachofaBandejasPorUnidad;detail.push({key:o.client_order_id+'|'+idx,id:o.client_order_id,idx:idx,iso:o.delivery_date,fecha:fmtD(o.delivery_date),rest:o.rest,tipo:tipo,cajas:Number(it.qty)||0,bandejas:bandejas,peso:peso,kg:Math.round(bandejas*peso*100)/100,ref:o.ref||''});ids.add(o.client_order_id);});});
+  (orders||[]).forEach(o=>{if(o.alcachofas_imported_at)return;(o.items||[]).forEach((it,idx)=>{if(!isAlcachofaItem(it)||!itemMatchProd(it.name))return;const tipo=alcachofaTipo(it.name);const peso=tipo==='FLOR'?1.25:(tipo==='FONDO'?0.75:0);const bandejas=(Number(it.qty)||0)*SB_CONFIG.alcachofaBandejasPorUnidad;detail.push({key:itemUid(o,it,idx),id:o.client_order_id,idx:idx,iso:o.delivery_date,fecha:fmtD(o.delivery_date),rest:o.rest,tipo:tipo,cajas:Number(it.qty)||0,bandejas:bandejas,peso:peso,kg:Math.round(bandejas*peso*100)/100,ref:o.ref||''});ids.add(o.client_order_id);});});
   detail.sort((a,b)=>String(a.iso).localeCompare(String(b.iso))||String(a.rest).localeCompare(String(b.rest),'es')||String(a.tipo).localeCompare(String(b.tipo),'es'));
   return {detail:detail,ids:Array.from(ids)};
 }
@@ -1246,11 +1304,15 @@ async function limpiarImportadosViejos(){
 function idsParaBorrar(exp,alca){return Array.from(new Set([].concat((exp&&exp.ids)||[],(alca&&alca.ids)||[])));}
 async function borrarPedidos(ids){
   if(!ids||!ids.length)return true;
-  if(sb&&sbSession){
-    for(let i=0;i<ids.length;i+=500){
-      const {error}=await sb.from(SB_CONFIG.table).delete().in('client_order_id',ids.slice(i,i+500));
-      if(error){alert('Descargó, pero no pude borrar de Supabase: '+error.message);return false;}
-    }
+  if(!haySesionDescargas())return false;
+  const byId={};(state.orders||[]).forEach(o=>{byId[o.client_order_id]=o;});
+  const esLocal=id=>{const o=byId[id];return !!(o&&o.pendiente&&o.origen!=='supabase');};
+  const idsSb=ids.filter(id=>!esLocal(id));
+  for(let i=0;i<idsSb.length;i+=500){
+    const chunk=idsSb.slice(i,i+500);
+    const {data,error}=await sb.from(SB_CONFIG.table).delete().in('client_order_id',chunk).select('client_order_id');
+    if(error){alert('No pude borrar de Supabase: '+error.message);return false;}
+    if(!data||data.length<chunk.length){alert('Supabase no confirmó el borrado de todos los pedidos ('+(data?data.length:0)+' de '+chunk.length+'). No borré nada.');return false;}
   }
   const set=new Set(ids);
   guardarLS(LS_CACHE,cachePedidos().filter(o=>!set.has(o.client_order_id)));
@@ -1277,19 +1339,48 @@ async function marcarCategoria(ids,campo){
   ids.forEach(id=>{delete state.dlSel[id];});
   await cargarPedidosDescargas();
 }
+// Un ítem sigue pendiente si todavía se ve en alguna bandeja de Descargas:
+// alcachofas (si no se importaron), expedición validada o Revisar. Contar solo
+// "descargable" hacía que un ítem Revisar desapareciera al descargar la expedición
+// de su pedido. No se usa itemMatchProd: el buscador no debe decidir borrados.
+function itemPendienteDescarga(it,o){
+  if(isAlcachofaItem(it))return !o.alcachofas_imported_at;
+  if(o.imported_at)return false;
+  return true;
+}
+// Sin sesión de Supabase no se descarga ni se borra nada: antes se saltaba
+// Supabase en silencio, se limpiaba la caché local y parecía que había salido bien.
+function haySesionDescargas(){
+  initSupabase();
+  if(sb&&sbSession)return true;
+  alert('No hay sesión de Supabase activa, así que no descargué ni borré nada. Volvé a entrar en Descargas con tu email y contraseña y probá de nuevo.');
+  return false;
+}
 async function aplicarDescargaMarcados(borrarIds,actualizar){
-  if(sb&&sbSession){
-    for(const u of (actualizar||[])){
-      const {error}=await sb.from(SB_CONFIG.table).update({items:u.items}).eq('client_order_id',u.id);
-      if(error){alert('Descargó, pero no pude actualizar un pedido en Supabase: '+error.message+'. No vuelvas a descargar lo mismo sin revisar.');return false;}
-    }
-    const ids=borrarIds||[];
+  borrarIds=borrarIds||[];actualizar=actualizar||[];
+  if(!borrarIds.length&&!actualizar.length)return true;
+  if(!haySesionDescargas())return false;
+  const byId={};(state.orders||[]).forEach(o=>{byId[o.client_order_id]=o;});
+  // Pedidos solo locales (todavía no subidos) no existen en Supabase: se aplican localmente.
+  const esLocal=id=>{const o=byId[id];return !!(o&&o.pendiente&&o.origen!=='supabase');};
+  let huboError=false;
+  for(const u of actualizar){
+    if(esLocal(u.id))continue;
+    const {data,error}=await sb.from(SB_CONFIG.table).update({items:u.items}).eq('client_order_id',u.id).select('client_order_id');
+    if(error){alert('Descargó el archivo, pero no pude actualizar un pedido en Supabase: '+error.message+'. No vuelvas a descargar lo mismo sin revisar.');huboError=true;break;}
+    if(!data||!data.length){alert('Descargó el archivo, pero Supabase no confirmó la actualización de un pedido (0 filas afectadas). No borré nada: revisá la sesión y volvé a intentar sin descargar dos veces lo mismo.');huboError=true;break;}
+  }
+  if(!huboError){
+    const ids=borrarIds.filter(id=>!esLocal(id));
     for(let i=0;i<ids.length;i+=500){
-      const {error}=await sb.from(SB_CONFIG.table).delete().in('client_order_id',ids.slice(i,i+500));
-      if(error){alert('Descargó, pero no pude borrar de Supabase: '+error.message+'. No vuelvas a descargar lo mismo sin revisar.');return false;}
+      const chunk=ids.slice(i,i+500);
+      const {data,error}=await sb.from(SB_CONFIG.table).delete().in('client_order_id',chunk).select('client_order_id');
+      if(error){alert('Descargó el archivo, pero no pude borrar de Supabase: '+error.message+'. No vuelvas a descargar lo mismo sin revisar.');huboError=true;break;}
+      if(!data||data.length<chunk.length){alert('Descargó el archivo, pero Supabase no confirmó el borrado de todos los pedidos ('+(data?data.length:0)+' de '+chunk.length+'). No borré nada localmente: revisá y volvé a intentar.');huboError=true;break;}
     }
   }
-  const delSet=new Set(borrarIds||[]);const updMap={};(actualizar||[]).forEach(u=>{updMap[u.id]=u.items;});
+  if(huboError){await cargarPedidosDescargas();return false;}
+  const delSet=new Set(borrarIds);const updMap={};actualizar.forEach(u=>{updMap[u.id]=u.items;});
   const aplicarLocal=list=>(list||[]).filter(o=>!delSet.has(o.client_order_id)).map(o=>updMap[o.client_order_id]?Object.assign({},o,{items:updMap[o.client_order_id]}):o);
   guardarLS(LS_CACHE,aplicarLocal(cachePedidos()));
   guardarLS(LS_PENDING,aplicarLocal(pendientes()));
@@ -1301,43 +1392,37 @@ async function aplicarQuitarItems(orders,quitarPorPedido){
   const pedidosBorrar=[];const pedidosActualizar=[];
   Object.keys(quitarPorPedido).forEach(id=>{
     const o=byId[id];if(!o)return;
-    const restantes=(o.items||[]).filter((it,idx)=>!quitarPorPedido[id].has(idx));
-    const quedaDescargable=restantes.some(it=>isAlcachofaItem(it)?!o.alcachofas_imported_at:(!o.imported_at&&!motivoExclusion(it,o.rest)));
-    if(quedaDescargable)pedidosActualizar.push({id:id,items:restantes});else pedidosBorrar.push(id);
+    const restantes=sellarUids(o,(o.items||[]).filter((it,idx)=>!quitarPorPedido[id].has(idx)));
+    const quedaPendiente=restantes.some(it=>itemPendienteDescarga(it,o));
+    if(quedaPendiente)pedidosActualizar.push({id:id,items:restantes});else pedidosBorrar.push(id);
   });
   return aplicarDescargaMarcados(pedidosBorrar,pedidosActualizar);
 }
-async function descargarMarcadosYBorrar(){
+// V21.12.26: dos descargas independientes. Cada botón actúa solo sobre su bloque
+// y nunca toca los tildes del otro (las claves estables itemUid sobreviven al reindexado).
+async function descargarPedidosMarcados(){
   const orders=pedidosSeleccionados();
-  const exp=buildExpedicion(orders);const alca=buildAlcachofas(orders);
-  const expSel=exp.rows.filter(expMarcada);const alcaSel=alca.detail.filter(alcaMarcada);
-  if(!expSel.length&&!alcaSel.length){alert('Marcá con el cuadrito los ítems que querés descargar.');return;}
+  const exp=buildExpedicion(orders);
+  const expSel=exp.rows.filter(expMarcada);
+  if(!expSel.length){alert('Marcá con el cuadrito los pedidos que querés descargar.');return;}
+  if(!haySesionDescargas())return;
+  let csv='FECHA EXP;RESTAURANTE;PREPARACIONES;LOTE;QTY\n';
+  expSel.forEach(r=>{csv+=r.fecha+';'+r.rest+';"'+String(r.prod).replace(/"/g,'""')+'";'+r.lote+';'+r.qty+'\n';});
+  downloadCSVFile(csv,'EXPEDICION_'+hoyMadridISO()+'.csv');
   const quitarPorPedido={};
-  const addQuitar=(id,idx)=>{if(!quitarPorPedido[id])quitarPorPedido[id]=new Set();quitarPorPedido[id].add(idx);};
-  if(expSel.length){
-    let csv='FECHA EXP;RESTAURANTE;PREPARACIONES;LOTE;QTY\n';
-    expSel.forEach(r=>{csv+=r.fecha+';'+r.rest+';"'+String(r.prod).replace(/"/g,'""')+'";'+r.lote+';'+r.qty+'\n';});
-    downloadCSVFile(csv,'EXPEDICION_'+hoyMadridISO()+'.csv');
-    expSel.forEach(r=>{(r.itemRefs||[]).forEach(ref=>addQuitar(ref.id,ref.idx));});
-    if(await aplicarQuitarItems(orders,quitarPorPedido)){
-      expSel.forEach(r=>{delete state.dlItemSel[r.key];});
-      if(alcaSel.length){
-        state.alcaPendiente=true;
-        state.successMessage='Descargado: '+expSel.length+' ítems de expedición. Tocá el botón otra vez para bajar las alcachofas.';
-      }else{
-        state.successMessage='Descargado: '+expSel.length+' ítems de expedición. Los no marcados quedan pendientes.';
-      }
-      render();
-    }
-    return;
+  expSel.forEach(r=>{(r.itemRefs||[]).forEach(ref=>{if(!quitarPorPedido[ref.id])quitarPorPedido[ref.id]=new Set();quitarPorPedido[ref.id].add(ref.idx);});});
+  if(await aplicarQuitarItems(orders,quitarPorPedido)){
+    expSel.forEach(r=>{delete state.dlItemSel[r.key];});
+    state.successMessage='Descargado: '+expSel.length+' ítems de expedición. Los no marcados quedan pendientes.';
+    render();
   }
-  await descargarAlcachofasPendientes();
 }
-async function descargarAlcachofasPendientes(){
+async function descargarAlcachofasMarcadas(){
   const orders=pedidosSeleccionados();
   const alca=buildAlcachofas(orders);
   const alcaSel=alca.detail.filter(alcaMarcada);
-  if(!alcaSel.length){alert('No hay alcachofas marcadas para descargar.');return;}
+  if(!alcaSel.length){alert('Marcá con el cuadrito las alcachofas que querés descargar.');return;}
+  if(!haySesionDescargas())return;
   let csv='FECHA;RESTAURANTE;TIPO;BANDEJAS;PESO BANDEJA;KG\n';
   alcaSel.forEach(r=>{csv+=r.fecha+';'+r.rest+';'+r.tipo+';'+r.bandejas+';'+fmtKg(r.peso)+';'+fmtKg(r.kg)+'\n';});
   downloadCSVFile(csv,'ALCACHOFAS_'+hoyMadridISO()+'.csv');
@@ -1345,14 +1430,19 @@ async function descargarAlcachofasPendientes(){
   alcaSel.forEach(r=>{if(!quitarPorPedido[r.id])quitarPorPedido[r.id]=new Set();quitarPorPedido[r.id].add(r.idx);});
   if(await aplicarQuitarItems(orders,quitarPorPedido)){
     alcaSel.forEach(r=>{delete state.dlAlcaSel[r.key];});
-    state.alcaPendiente=false;
     state.successMessage='Descargado: '+alcaSel.length+' ítems de alcachofas. Los no marcados quedan pendientes.';
     render();
   }
 }
+async function descargarAlcachofasPendientes(){return descargarAlcachofasMarcadas();}
+async function descargarMarcadosYBorrar(){
+  const orders=pedidosSeleccionados();
+  if(buildExpedicion(orders).rows.some(expMarcada))return descargarPedidosMarcados();
+  return descargarAlcachofasMarcadas();
+}
 async function descargarTodoYBorrar(){return descargarMarcadosYBorrar();}
-async function descargarExpedicion(){return descargarMarcadosYBorrar();}
-async function descargarAlcachofas(){return descargarMarcadosYBorrar();}
+async function descargarExpedicion(){return descargarPedidosMarcados();}
+async function descargarAlcachofas(){return descargarAlcachofasMarcadas();}
 async function descartarPedido(id){
   if(!confirm('¿Descartar este pedido? Queda marcado, no se borra el registro.'))return;
   if(sb&&sbSession){try{await sb.from(SB_CONFIG.table).update({status:'descartado'}).eq('client_order_id',id);}catch(e){}}
@@ -1372,6 +1462,14 @@ async function actualizarDescargasUI(){
   state.successMessage='Actualizado '+horaActual()+': '+(state.orders||[]).length+' pedidos.';
   render();
 }
+function ajustarDlHead(){
+  try{
+    const head=document.querySelector('.dl-fixed-head');
+    const body=document.querySelector('.dl-body');
+    if(head&&body){body.style.paddingTop=(head.offsetHeight+10)+'px';}
+  }catch(e){}
+}
+if(!window.__dlHeadResize){window.__dlHeadResize=true;window.addEventListener('resize',()=>requestAnimationFrame(ajustarDlHead));}
 function renderDescargas(){
   if(!state.authDescargas){
     app.innerHTML='<div class="view-nav-bar"><button type="button" class="btn-soft-back" onclick="cerrarDescargas()">← Salir</button><div class="nav-rest-badge"><h2 class="nav-rest-title">Descargas</h2></div></div>'+
@@ -1383,12 +1481,14 @@ function renderDescargas(){
   const exp=buildExpedicion(orders);const alca=buildAlcachofas(orders);const rev=buildRevisar(orders);const rests=Object.keys(RESTAURANTS_CONFIG);const restOptions='<option value="">Todos</option>'+rests.map(r=>'<option value="'+r+'"'+(state.dlRest===r?' selected':'')+'>'+r+'</option>').join('');
   const pend=pendientes().length;
   const limpiables=pedidosLimpiables().length;
-  app.innerHTML='<div class="view-nav-bar"><button type="button" class="btn-soft-back" onclick="cerrarDescargas()">← Salir</button><div class="nav-rest-badge"><h2 class="nav-rest-title">Descargas</h2></div><button type="button" class="dl-btn light" title="Sube pendientes y vuelve a leer Supabase ahora" onclick="actualizarDescargasUI()"'+(state.actualizando?' disabled style="opacity:0.6"':'')+'>'+(state.actualizando?'↻ Actualizando…':'↻ Actualizar')+'</button><button type="button" class="dl-btn light" onclick="salirDescargasAuth()">Cerrar sesión</button></div>'+
+  const expMarcN=exp.rows.filter(expMarcada).length;const alcaMarcN=alca.detail.filter(alcaMarcada).length;
+  app.innerHTML='<div class="dl-fixed-head"><div class="dl-fixed-inner"><div class="view-nav-bar"><button type="button" class="btn-soft-back" onclick="cerrarDescargas()">← Salir</button><div class="nav-rest-badge"><h2 class="nav-rest-title">Descargas</h2></div><button type="button" class="dl-btn light" title="Sube pendientes y vuelve a leer Supabase ahora" onclick="actualizarDescargasUI()"'+(state.actualizando?' disabled style="opacity:0.6"':'')+'>'+(state.actualizando?'↻ Actualizando…':'↻ Actualizar')+'</button><button type="button" class="dl-btn light" onclick="salirDescargasAuth()">Cerrar sesión</button></div>'+
   (state.successMessage?'<div class="toast-msg success"><div>'+state.successMessage+'</div><button type="button" class="toast-close" onclick="state.successMessage=\'\';render()">×</button></div>':'')+
-  '<div class="dl-card"><div class="dl-title">Filtro</div><div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.6rem"><select id="dlRest" onchange="state.dlRest=this.value;render()">'+restOptions+'</select><label style="font-size:0.72rem;color:var(--text-muted)">Entrega desde <input type="date" value="'+state.dlEntregaDesde+'" onchange="state.dlEntregaDesde=this.value;render()"></label><label style="font-size:0.72rem;color:var(--text-muted)">hasta <input type="date" value="'+state.dlEntregaHasta+'" onchange="state.dlEntregaHasta=this.value;render()"></label></div><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.6rem">'+state.syncTxt+(state.ultimaLectura?' Última lectura: '+state.ultimaLectura+'.':'')+(state.actualizando?' Chequeando…':'')+'</div><button type="button" class="dl-btn dark" onclick="descargarMarcadosYBorrar()">'+((exp.rows.filter(expMarcada).length===0&&alca.detail.filter(alcaMarcada).length>0)?'Descargar alcachofas y borrar':'Descargar marcados y borrar')+'</button>'+'<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.45rem">Solo baja lo marcado con el cuadrito. Lo no marcado queda pendiente.</div></div>'+'<div class="dl-card"><div class="dl-title">Detalle expedición ('+exp.rows.filter(expMarcada).length+' de '+exp.rows.length+' marcados)</div><div style="display:flex;gap:0.4rem;margin-top:0.5rem"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(false)">Ninguno</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>FECHA EXP</th><th>RESTAURANTE</th><th>PREPARACIONES</th><th>LOTE</th><th>QTY</th></tr></thead><tbody>'+exp.rows.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(expMarcada(r)?' checked':'')+' onchange="toggleExpItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+r.rest+'</td><td>'+r.prod+'</td><td>'+(r.lote||'')+'</td><td>'+r.qty+'</td></tr>').join('')+'</tbody></table></div></div>'+
+  '<div class="dl-card"><div class="dl-title">Filtro</div><div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.6rem"><select id="dlRest" onchange="state.dlRest=this.value;render()">'+restOptions+'</select><label style="font-size:0.72rem;color:var(--text-muted)">Entrega desde <input type="date" value="'+state.dlEntregaDesde+'" onchange="state.dlEntregaDesde=this.value;render()"></label><label style="font-size:0.72rem;color:var(--text-muted)">hasta <input type="date" value="'+state.dlEntregaHasta+'" onchange="state.dlEntregaHasta=this.value;render()"></label></div><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.6rem">'+state.syncTxt+(state.ultimaLectura?' Última lectura: '+state.ultimaLectura+'.':'')+(state.actualizando?' Chequeando…':'')+'</div><div class="dl-dl-btns"><button type="button" class="dl-btn dark" onclick="descargarPedidosMarcados()"'+(expMarcN?'':' disabled')+'>Descarga Pedidos</button><button type="button" class="dl-btn dark" onclick="descargarAlcachofasMarcadas()"'+(alcaMarcN?'':' disabled')+'>Descarga Alcachofas</button></div>'+'<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.45rem">Solo baja lo marcado con el cuadrito. Lo no marcado queda pendiente.</div></div></div></div><div class="dl-body">'+'<div class="dl-card"><div class="dl-title">Detalle expedición ('+exp.rows.filter(expMarcada).length+' de '+exp.rows.length+' marcados)</div><div style="display:flex;gap:0.4rem;margin-top:0.5rem"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(false)">Ninguno</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>FECHA EXP</th><th>RESTAURANTE</th><th>PREPARACIONES</th><th>LOTE</th><th>QTY</th></tr></thead><tbody>'+exp.rows.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(expMarcada(r)?' checked':'')+' onchange="toggleExpItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+r.rest+'</td><td>'+r.prod+'</td><td>'+(r.lote||'')+'</td><td>'+r.qty+'</td></tr>').join('')+'</tbody></table></div></div>'+
   '<div class="dl-card"><div class="dl-title">Detalle alcachofas ('+alca.detail.filter(alcaMarcada).length+' de '+alca.detail.length+' marcados)</div><div style="display:flex;gap:0.4rem;margin-top:0.5rem"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosAlca(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosAlca(false)">Ninguno</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>Entrega</th><th>Restaurante</th><th>Tipo</th><th>Cajas</th><th>Bandejas</th><th>KG</th><th>Ref</th></tr></thead><tbody>'+alca.detail.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(alcaMarcada(r)?' checked':'')+' onchange="toggleAlcaItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+r.rest+'</td><td>'+r.tipo+'</td><td>'+r.cajas+'</td><td>'+r.bandejas+'</td><td>'+r.kg+'</td><td>'+r.ref+'</td></tr>').join('')+'</tbody></table></div></div>'+
   '<div class="dl-card"><div class="dl-title">Revisar (no baja solo): '+rev.length+'</div><div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem">Ítems que la app capturó pero no están en tu lista de validación, más los de OTROS. Copialos a tu Excel y después quitalos de acá.</div>'+(rev.length?'<div style="display:flex;gap:0.4rem;margin-top:0.5rem;flex-wrap:wrap"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosRev(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosRev(false)">Ninguno</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="copiarRevisarMarcados()">Copiar marcados para Excel</button><button type="button" class="dl-btn dark" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="quitarRevisarMarcados()">Ya lo cargué: quitar marcados</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>FECHA</th><th>RESTAURANTE</th><th>PRODUCTO</th><th>QTY</th><th>MOTIVO</th></tr></thead><tbody>'+rev.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(revMarcada(r)?' checked':'')+' onchange="toggleRevItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+escRev(r.rest)+'</td><td>'+escRev(r.prod)+'</td><td>'+r.qty+'</td><td>'+escRev(r.motivo)+'</td></tr>').join('')+'</tbody></table></div>':'<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted)">Nada para revisar.</div>')+'</div>'+
-  '';
+  '</div>';
+  ajustarDlHead();
 }
 
 function fmtD(d) {
@@ -1938,7 +2038,7 @@ function renderRestaurantCatalog() {
     </button>`}
     <div class="nav-rest-badge">
       <h2 class="nav-rest-title">${state.selRest}</h2>
-      <div class="rest-version-mark">V17.12.26</div>
+      <div class="rest-version-mark">V21.12.26</div>
     </div>
   </div>
 
@@ -2161,7 +2261,7 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V17.12.26-SB.1';
+const APP_VERSION = 'V21.12.26';
 
 // Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
 function chequearVersionNueva(){
