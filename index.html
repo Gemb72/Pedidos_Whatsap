@@ -1073,19 +1073,55 @@ function guardarPendiente(order){const p=pendientes();p.push(order);guardarLS(LS
 function initSupabase(){if(sb)return sb;try{if(window.supabase&&SB_CONFIG.url&&SB_CONFIG.anonKey){sb=window.supabase.createClient(SB_CONFIG.url,SB_CONFIG.anonKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});}}catch(e){sb=null;}return sb;}
 function esTablaFaltante(error){const s=String((error&&error.message)||'')+' '+String((error&&error.code)||'');return /42P01|PGRST205|does not exist|Could not find the table/i.test(s);}
 function actualizarSyncTxt(){const n=pendientes().length;if(sbTableMissing){state.syncTxt='Falta crear la tabla pedidos en Supabase (ver SQL). Pendientes en este dispositivo: '+n;return;}if(sbSession){state.syncTxt=n?('Supabase conectado. Pendientes de subir: '+n):'Supabase conectado. Todo subido.';return;}if(sb){state.syncTxt=n?('Supabase listo. Pendientes de subir: '+n):'Supabase listo.';return;}state.syncTxt='Solo en este dispositivo. Pendientes: '+n;}
+// Subida de un pedido pendiente con fetch keepalive: el insert sobrevive aunque
+// el navegador congele o cierre la página al cambiar a WhatsApp (el insert del
+// cliente Supabase no usa keepalive y muere con la página en segundo plano).
+// Si el keepalive ya insertó y la cola no llegó a limpiarse, el reintento choca
+// con el unique de client_order_id y se descarta como duplicado: sin daño.
+async function insertarPedidoKeepalive(payload){
+  const r=await fetch(SB_CONFIG.url+'/rest/v1/'+SB_CONFIG.table,{
+    method:'POST',
+    keepalive:true,
+    headers:{'apikey':SB_CONFIG.anonKey,'Authorization':'Bearer '+SB_CONFIG.anonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
+    body:JSON.stringify(payload)
+  });
+  if(r.ok)return null;
+  let msg='HTTP '+r.status;
+  try{const j=await r.json();if(j&&(j.message||j.code))msg=String(j.message||'')+' '+String(j.code||'');}catch(e){}
+  return {message:msg,code:String(r.status)};
+}
+let syncEnCurso=false;
+let syncOtraVez=false;
 async function syncPendientes(){
-  initSupabase();actualizarSyncTxt();if(!sb)return;
+  initSupabase();actualizarSyncTxt();
+  if(syncEnCurso){syncOtraVez=true;return;}
+  if(!sb)return;
   let p=pendientes();if(!p.length)return;
-  const quedan=[];
-  for(const o of p){
-    try{
-      const payload={client_order_id:o.client_order_id,ref:o.ref,rest:o.rest,delivery_date:o.delivery_date,turno:o.turno||'',planta:o.planta||'',note:o.note||'',items:o.items,client_created_at:o.client_created_at,status:o.status||'nuevo'};
-      const {error}=await sb.from(SB_CONFIG.table).insert(payload);
-      if(error){if(esTablaFaltante(error))sbTableMissing=true;if(!/duplicate|unique/i.test(String(error.message||'')))quedan.push(o);}
-    }catch(e){quedan.push(o);}
+  syncEnCurso=true;
+  try{
+    const quedan=[];
+    for(const o of p){
+      try{
+        const payload={client_order_id:o.client_order_id,ref:o.ref,rest:o.rest,delivery_date:o.delivery_date,turno:o.turno||'',planta:o.planta||'',note:o.note||'',items:o.items,client_created_at:o.client_created_at,status:o.status||'nuevo'};
+        let error=null;
+        try{error=await insertarPedidoKeepalive(payload);}
+        catch(e1){
+          // Sin fetch/keepalive (navegador viejo): camino clásico con el cliente.
+          try{const r2=await sb.from(SB_CONFIG.table).insert(payload);error=r2.error||null;}
+          catch(e2){error={message:String((e2&&e2.message)||e1&&e1.message||'sin conexión')};}
+        }
+        if(error){if(esTablaFaltante(error))sbTableMissing=true;if(!/duplicate|unique|23505/i.test(String(error.message||'')+' '+String(error.code||'')))quedan.push(o);}
+      }catch(e){quedan.push(o);}
+    }
+    // No pisar pedidos que entraron a la cola mientras subíamos.
+    const idsProcesados=new Set(p.map(o=>o.client_order_id));
+    const nuevos=pendientes().filter(o=>!idsProcesados.has(o.client_order_id));
+    guardarLS(LS_PENDING,quedan.concat(nuevos));actualizarSyncTxt();
+    if(state.view==='DESCARGAS'&&state.authDescargas)render();
+  }finally{
+    syncEnCurso=false;
+    if(syncOtraVez){syncOtraVez=false;syncPendientes();}
   }
-  guardarLS(LS_PENDING,quedan);actualizarSyncTxt();
-  if(state.view==='DESCARGAS'&&state.authDescargas)render();
 }
 function fusionarPedidos(cloud,locales){
   const byId={};
@@ -2249,6 +2285,13 @@ function renderRestaurantCatalog() {
 
 initSupabase();
 window.addEventListener('online', function(){syncPendientes();});
+// Al volver a la pestaña (p. ej. desde WhatsApp) o al salir de la página,
+// reintentar la subida en el acto: el intervalo de 30 s no corre con la
+// página congelada en segundo plano y el pedido quedaba esperando.
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')syncPendientes();});
+window.addEventListener('pageshow', function(){syncPendientes();});
+window.addEventListener('pagehide', function(){syncPendientes();});
+window.addEventListener('focus', function(){syncPendientes();});
 setInterval(function(){syncPendientes();if(state.view==='DESCARGAS'&&state.authDescargas){cargarPedidosDescargas().then(function(){if(state.view==='DESCARGAS')render();});}},30000);
 syncPendientes();
 state.lockedRest = restFromUrl();
