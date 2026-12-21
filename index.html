@@ -974,6 +974,7 @@ let sb = null;
 let sbSession = null;
 let sbRealtime = null;
 let sbTableMissing = false;
+let sbEstadoFalta = false; // true si falta correr supabase-pedidos-estado.sql
 const DOWNLOAD_INCLUDE = ["Aceite de cayena", "Aceite de mostaza", "Aceite de periquito", "Aceite de pimenton LIBRARY", "Ajo blanco de esparragos", "Bandeja de rollito (PATO)", "Berenjena asada", "Beurre blanc hinojo", "Cachopo PARAGUAS", "Cachopo QUINTIN", "Caldo de atun AARDE (bolsa 2 litros)", "Caldo de manitas METROPOLIS", "Caldo de manitas PARAGUAS", "Caldo de marisco AARDE (bolsa 2 litros)", "Caldo de mariscos", "Caldo de mariscos METROPOLIS", "Caldo de pato AARDE (bolsa 2 litros)", "Caldo de pixin AARDE (bolsa 2 litros)", "Caldo de pollo / gallina", "Callos", "Cebolla pochada", "Cebolla pochada METROPOLIS", "Cebollitas glaseadas LIBRARY", "Chimichurri (tupper 3 litros)", "Cochinillo", "Cochinita", "Coulis de frutos rojos LIBRARY", "Crema de calabaza LIBRARY", "Crema de chirivia", "Crema de maiz", "Crema tupinambo LIBRARY", "Cremoso foie-gras", "Croquetas de carabinero", "Croquetas de cecina LIBRARY", "Croquetas fabada", "Croquetas oricio", "Emulsion de aceituna verde", "Ensaladilla", "Ensaladilla METROPOLIS", "Escabeche boletus", "Escalopines", "Esparrago cocido LIBRARY", "Farsa de bogavante y centolla LIBRARY", "Farsa de bogavante y centolla METROPOLIS", "Farsa de cebolla a la crema", "Flor de alcachofa (caja)", "Fondo de alcachofa (caja)", "Fumet de pescado", "Gamba roja", "Gazpacho de Acai", "Gazpacho de sandia", "Gazpacho de sandia LIBRARY", "Gazpacho de tomate raff LIBRARY", "Gazpacho de tomate, jalapeño y hierbas", "Hamburguesa de rabo de toro 100g. LIBRARY", "Hamburguesa de rabo de toro 50g. LIBRARY", "Hamburguesa de rabo de toro AUREA (bolsa de 10u)", "Hamburguesa de rabo de toro tenconten (bolsa de 10u)", "Helado de avellana (Pozzetti)", "Helado de avellana (Tupper)", "Helado de café (Pozzetti)", "Helado de caramelo (Tupper)", "Helado de chocolate amargo (Tupper)", "Helado de chocolate blanco straciatella (Tupper)", "Helado de chocolate con leche (Pozzetti)", "Helado de chocolate con leche (Tupper)", "Helado de chocolate oreo (Tupper)", "Helado de chocolate trufado (Tupper)", "Helado de coco (Pozzetti)", "Helado de coco (Tupper)", "Helado de dulce de leche (Tupper)", "Helado de gianduja (Pozzetti)", "Helado de jengibre (Pozzetti)", "Helado de mascarpone (Pozzetti)", "Helado de mascarpone con higos (Tupper)", "Helado de menta (Tupper)", "Helado de pistacho (Pozzetti)", "Helado de pistacho (Tupper)", "Helado de platano (Pozzetti)", "Helado de te (Tupper)", "Helado de turrón (Tupper)", "Helado de vainilla (Pozzetti)", "Helado de vainilla (Tupper)", "Helado de vainilla con nueces (Tupper)", "Helado de yogurt griego (Pozzetti)", "Helado de yogurt griego (Tupper)", "Humus", "Jarrete lacado LIBRARY", "Jarrete lacado PARAGUAS", "Jugo de ternera", "Jugo de ternera METROPOLIS", "Manitas", "Manitas METROPOLIS", "Masa de nam", "Masa de nam Injera", "Masa de yuca", "Masa pizza", "Masa rabo de toro PARAGUAS", "Masa rabo de toro QUINTIN", "Paletilla cordero c/huacatay AMAZONICO", "Paletilla cordero lechal lacada LIBRARY", "Paletilla cordero lechal lacada PARAGUAS", "Patata baby AMAZONICO", "Patata baby confitada AMAZONICO", "Patata baston AMAZONICO", "Patata baston QUINTIN", "Patata pelada AARDE", "Patata pelada QUINTIN", "Pechuga para cesar LIBRARY", "Pechuga para cesar METROPOLIS", "Pisto LIBRARY", "Piña torneada (bandeja)", "Polvo de ajo", "Pure de patata AMAZONICO", "Pure de patata LIBRARY", "Roast beef LIBRARY", "Salmorreta AMAZONICO", "Salpicon de mariscos LIBRARY", "Salsa agridulce LIBRARY", "Salsa agridulce de pimiento & piña", "Salsa anticuchera AMAZONICO", "Salsa bogavante", "Salsa brava", "Salsa curry AARDE", "Salsa curry AMAZONICO", "Salsa de cochinita", "Salsa de erizo", "Salsa de manitas", "Salsa de manitas METROPOLIS", "Salsa de rabo px", "Salsa de rabo px NUMA", "Salsa marinera LIBRARY", "Salsa suquet LIBRARY", "Salsa suquet METROPOLIS", "Salsa verde", "Salsa verde c/chirlas", "Setas silvestres guisadas LIBRARY", "Sonso de yuca AMAZONICO", "Sorbete de acai (Pozzetti)", "Sorbete de aguacate (Pozzetti)", "Sorbete de cereza (Pozzetti)", "Sorbete de frambuesa (Pozzetti)", "Sorbete de frambuesa (Tupper)", "Sorbete de gorila (Pozzetti)", "Sorbete de gorila (Tupper)", "Sorbete de limon (Tupper)", "Sorbete de limón (Pozzetti)", "Sorbete de mandarina (Pozzetti)", "Sorbete de mandarina (Tupper)", "Sorbete de mango (Pozzetti)", "Sorbete de mango (Tupper)", "Sorbete de maracuya (Pozzetti)", "Sorbete de maracuya (Tupper)", "Verdura wok", "Vichyssoise AARDE", "Vinagreta de frambuesa", "Vinagreta de tomate", "Yema cocida"];
 const VALIDACION_POR_REST = {"AARDE": ["Caldo de Atun AARDE", "Caldo de Pixin AARDE", "Caldo de Pollo / Gallina", "Caldo de mariscos AARDE", "Caldo de pato AARDE", "Cebolla Pochada", "Chimichurri", "Gazpacho de Sandia", "HELADO DE AVELLANA (P)", "HELADO DE COCO (P)", "HELADO DE PISTACHO (P)", "HELADO DE VAINILLA (P)", "Masa de Nam Injera", "Masa de Yuca", "Masa pizza", "Patata Pelada AARDE", "Remolacha Blanca Cocida", "Remolacha Morada Cocida", "Remolacha Naranja Cocida", "Remolacha Rosada Cocida", "SORBETE DE GORILA (P)", "SORBETE DE MANGO (P)", "SORBETE DE MARACUYA (P)", "Salsa Curry AARDE", "Vichyssoise AARDE", "Vinagreta de Frambuesa"], "AMAZONICO": ["Aceite de Cayena", "Aceite de Mostaza", "Berenjena asada", "Caldo de Mariscos", "Caldo de Pollo / Gallina", "Cebolla Pochada", "Chamorreta", "Chimichurri", "Cochinita", "Costilla de Wagyu AMAZONICO", "Crema de Maiz", "Emulsion de Aceituna verde", "Entraña AMAZONICO", "Fumet de pescado", "Gazpacho de Acai", "Gazpacho de Sandia", "Gazpacho de tomate, jalapeño Y hierbas", "HELADO DE CHOCOLATE TRUFADO (T)", "HELADO DE COCO (P)", "HELADO DE PLATANO (P)", "HELADO DE VAINILLA (P)", "HELADO DE YOGURT GRIEGO (P)", "Humus", "Masa de Nam", "Paletilla Cordero c/Huacatay AMAZONICO", "Patata Baby Amazonico", "Patata Baby CONFITADA Amazonico", "Patata Baston AMAZONICO", "Piña torneada", "Pure de Patata AMAZONICO", "Rollito de Verdura POLLO", "Rollito de verdura PATO", "SORBETE DE ACAI (P)", "SORBETE DE AGUACATE (P)", "SORBETE DE GUAYABA (P)", "SORBETE DE LIMÓN (P)", "SORBETE DE MANGO (P)", "SORBETE DE MARACUYA (P)", "Salmorreta AMAZONICO", "Salsa Agridulce de pimiento y piña", "Salsa Anticuchera AMAZONICO", "Salsa Curry Amazonico", "Salsa King Crab", "Salsa de Cochinita", "Sonso de yuca AMAZONICO", "Verdura Wok", "Yema cocida"], "NUMA": ["Caldo de Mariscos", "Caldo de Pollo / Gallina NUMA", "HELADO DE AVELLANA (P)", "HELADO DE GIANDUJA (P)", "HELADO DE MASCARPONE CON HIGOS (T)", "HELADO DE PISTACHO (P)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (P)", "HELADO DE YOGURT GRIEGO (P)", "Masa Rabo de Toro NUMA", "SORBETE DE CEREZA (P)", "SORBETE DE LIMON (T)", "SORBETE DE MANDARINA (P)", "SORBETE DE MANGO (P)", "Salsa Bogavante", "Salsa de rabo PX NUMA"], "PARAGUAS": ["Aceite de Mostaza", "Aceite de Periquito", "Cachopo PARAGUAS", "Caldo de Pollo / Gallina", "Caldo de manitas PARAGUAS", "Cebolla Pochada", "Cochinillo", "Cremoso Foie-Gras", "Croquetas Fabada", "Croquetas Oricio", "HELADO DE CARAMELO (T)", "HELADO DE CHOCOLATE AMARGO (T)", "HELADO DE CHOCOLATE BLANCO STRACIATELLA (T)", "HELADO DE PISTACHO (T)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (T)", "Jarrete Lacado PARAGUAS", "Jugo de ternera", "Manitas", "Masa Rabo de Toro PARAGUAS", "Paletilla cordero lechal lacada PARAGUAS", "SORBETE DE LIMON (T)", "SORBETE DE MANDARINA (T)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salsa Bogavante", "Salsa de Manitas", "Salsa de rabo PX", "Salsa verde", "Vinagreta de Frambuesa", "Vinagreta de tomate", "Yema cocida"], "QUINTIN": ["Bisque de carabineros", "Cachopo QUINTIN", "Ensaladilla", "Escalopines", "HELADO DE AVELLANA (T)", "HELADO DE CHOCOLATE BLANCO STRACIATELLA (T)", "HELADO DE CHOCOLATE OREO (T)", "HELADO DE CHOCOLATE TRUFADO (T)", "HELADO DE MASCARPONE CON HIGOS (T)", "HELADO DE PISTACHO (T)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (T)", "HELADO DE VAINILLA CON NUECES (T)", "HELADO DE YOGURT GRIEGO (T)", "Masa Rabo de Toro QUINTIN", "Masa pizza", "Patata Baston QUINTIN", "Patata Pelada QUINTIN", "SORBETE DE LIMON (T)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salsa Bogavante", "Salsa de rabo PX", "Vinagreta de tomate"], "TENCONTEN": ["Aceite de Periquito", "Caldo de Mariscos", "Caldo de Pollo / Gallina", "Cebolla Pochada", "Chimichurri", "Emulsion de Aceituna verde", "HELADO DE AVELLANA (T)", "HELADO DE CHOCOLATE BLANCO STRACIATELLA (T)", "HELADO DE CHOCOLATE CON LECHE (T)", "HELADO DE COCO (T)", "HELADO DE MENTA (T)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (T)", "Hamburguesa de Rabo de toro TENCONTEN", "Jugo de ternera", "SORBETE DE LIMON (T)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salsa de rabo PX", "Vinagreta de tomate"], "AUREA": ["Bisque de carabineros", "Caldo de Mariscos", "Caldo de Pollo / Gallina", "Cebolla Pochada", "Chimichurri", "Emulsion de Aceituna verde", "Ensaladilla", "HELADO DE CHOCOLATE CON LECHE (P)", "HELADO DE DULCE DE LECHE (T)", "HELADO DE GIANDUJA (P)", "HELADO DE JENGIBRE (P)", "HELADO DE MASCARPONE (P)", "HELADO DE MASCARPONE CON HIGOS (T)", "HELADO DE TURRÓN (T)", "HELADO DE VAINILLA (P)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (P)", "HELADO DE YOGURT GRIEGO (T)", "Hamburguesa de Rabo de toro AUREA", "Jugo de ternera", "Masa Pizza", "SORBETE DE FRAMBUESA (P)", "SORBETE DE LIMON (T)", "SORBETE DE MANDARINA (P)", "SORBETE DE MANDARINA (T)", "SORBETE DE MANGO (T)", "Salsa Bogavante", "Salsa de rabo PX", "Vinagreta de tomate", "chamorreta"], "LIBRARY": ["Aceite de Pimenton LIBRARY", "Ajo blanco de Esparragos", "Beurre Blanc Hinojo", "Caldo de Carabinero LIBRARY", "Caldo de Mariscos", "Callos, Patas y Morros LIBRARY", "Cebolla Pochada", "Cebollitas glaseadas LIBRARY", "Chimichurri", "Coulis de frutos Rojos LIBRARY", "Crema Tupinambo LIBRARY", "Crema de Chirivia", "Crema de calabaza LIBRARY", "Croquetas de Carabinero", "Croquetas de Cecina LIBRARY", "Emulsion de Aceituna verde", "Ensaladilla", "Escabeche boletus", "Esparrago cocido LIBRARY", "Farsa de Bogavante y Centolla LIBRARY", "Farsa de cebolla a la crema", "Gamba roja", "Gazpacho de Sandia LIBRARY", "Gazpacho de tomate RAFF LIBRARY", "HELADO DE COCO (T)", "HELADO DE TE (T)", "HELADO DE VAINILLA (P)", "Hamburguesa de Rabo de toro 100g. LIBRARY", "Hamburguesa de Rabo de toro 50g. LIBRARY", "Jugo de ternera", "Masa de Yuca", "Paletilla cordero lechal lacada LIBRARY", "Pechuga para Cesar LIBRARY", "Pisto LIBRARY", "Polvo de Ajo", "Poularda Achiote LIBRARY", "Pure de Patata LIBRARY", "Roast Beef LIBRARY", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (T)", "Salpicon de mariscos LIBRARY", "Salsa Agridulce LIBRARY", "Salsa Brava", "Salsa Marinera LIBRARY", "Salsa Suquet LIBRARY", "Salsa de Erizo", "Salsa de rabo PX", "Salsa verde c/CHIRLAS", "Setas silvestres guisadas LIBRARY", "jarrete Lacado LIBRARY"], "METROPOLIS": ["Aceite de Periquito", "Caldo de Mariscos METROPOLIS", "Caldo de Pollo / Gallina", "Caldo de manitas METROPOLIS", "Caldo de pato", "Cebolla Pochada METROPOLIS", "Chamorreta", "Chimichurri", "Emulsion de Aceituna verde", "Ensaladilla METROPOLIS", "Farsa de Bogavante y Centolla METROPOLIS", "Farsa de cebolla a la crema", "Gazpacho de Sandia", "Gazpacho de tomate, jalapeño Y hierbas", "HELADO DE AVELLANA (P)", "HELADO DE CAFÉ (P)", "HELADO DE CHOCOLATE CON LECHE (T)", "HELADO DE COCO (T)", "HELADO DE DULCE DE LECHE (T)", "HELADO DE JENGIBRE (P)", "HELADO DE MASCARPONE (P)", "HELADO DE NATA (T)", "HELADO DE PISTACHO (T)", "HELADO DE VAINILLA (P)", "HELADO DE VAINILLA (T)", "HELADO DE YOGURT GRIEGO (P)", "HELADO DE YOGURT GRIEGO (T)", "Jugo de ternera METROPOLIS", "Manitas", "Manitas METROPOLIS", "Masa de Yuca", "Pechuga para Cesar METROPOLIS", "SORBETE DE FRAMBUESA (P)", "SORBETE DE FRAMBUESA (T)", "SORBETE DE GORILA (T)", "SORBETE DE LIMON (T)", "SORBETE DE MANGO (P)", "SORBETE DE MANGO (T)", "SORBETE DE MARACUYA (P)", "Salsa Suquet METROPOLIS", "Salsa de Manitas METROPOLIS", "Salsa de rabo PX", "Verdura p/ Lasaña METROPOLIS", "Vichyssoise AARDE", "Yema cocida"]};
 
@@ -1072,17 +1073,21 @@ function crearPedidoLocal(){
 function guardarPendiente(order){const p=pendientes();p.push(order);guardarLS(LS_PENDING,p);actualizarSyncTxt();}
 function initSupabase(){if(sb)return sb;try{if(window.supabase&&SB_CONFIG.url&&SB_CONFIG.anonKey){sb=window.supabase.createClient(SB_CONFIG.url,SB_CONFIG.anonKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});}}catch(e){sb=null;}return sb;}
 function esTablaFaltante(error){const s=String((error&&error.message)||'')+' '+String((error&&error.code)||'');return /42P01|PGRST205|does not exist|Could not find the table/i.test(s);}
-function actualizarSyncTxt(){const n=pendientes().length;if(sbTableMissing){state.syncTxt='Falta crear la tabla pedidos en Supabase (ver SQL). Pendientes en este dispositivo: '+n;return;}if(sbSession){state.syncTxt=n?('Supabase conectado. Pendientes de subir: '+n):'Supabase conectado. Todo subido.';return;}if(sb){state.syncTxt=n?('Supabase listo. Pendientes de subir: '+n):'Supabase listo.';return;}state.syncTxt='Solo en este dispositivo. Pendientes: '+n;}
+function esColumnaEstadoFaltante(error){const s=String((error&&error.message)||'')+' '+String((error&&error.code)||'');return /(estado|descargado_at)/i.test(s)&&/42703|PGRST204|does not exist|Could not find/i.test(s);}
+// Tumba: pedido ya descargado/descartado. La fila queda en Supabase para que un
+// reintento de subida del teléfono (cola vieja) choque con el unique y no resucite.
+function esTumba(o){const e=String((o&&o.estado)||'').toUpperCase();return e==='DESCARGADO'||e==='DESCARTADO';}
+function actualizarSyncTxt(){const n=pendientes().length;let t;if(sbTableMissing){t='Falta crear la tabla pedidos en Supabase (ver SQL). Pendientes en este dispositivo: '+n;}else if(sbSession){t=n?('Supabase conectado. Pendientes de subir: '+n):'Supabase conectado. Todo subido.';}else if(sb){t=n?('Supabase listo. Pendientes de subir: '+n):'Supabase listo.';}else{t='Solo en este dispositivo. Pendientes: '+n;}if(sbEstadoFalta)t+=' Falta correr el SQL de estado en Supabase (sin eso un pedido descargado puede reaparecer).';state.syncTxt=t;}
 // Subida de un pedido pendiente con fetch keepalive: el insert sobrevive aunque
 // el navegador congele o cierre la página al cambiar a WhatsApp (el insert del
 // cliente Supabase no usa keepalive y muere con la página en segundo plano).
 // Si el keepalive ya insertó y la cola no llegó a limpiarse, el reintento choca
 // con el unique de client_order_id y se descarta como duplicado: sin daño.
 async function insertarPedidoKeepalive(payload){
-  const r=await fetch(SB_CONFIG.url+'/rest/v1/'+SB_CONFIG.table,{
+  const r=await fetch(SB_CONFIG.url+'/rest/v1/'+SB_CONFIG.table+'?on_conflict=client_order_id',{
     method:'POST',
     keepalive:true,
-    headers:{'apikey':SB_CONFIG.anonKey,'Authorization':'Bearer '+SB_CONFIG.anonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
+    headers:{'apikey':SB_CONFIG.anonKey,'Authorization':'Bearer '+SB_CONFIG.anonKey,'Content-Type':'application/json','Prefer':'return=minimal,resolution=ignore-duplicates'},
     body:JSON.stringify(payload)
   });
   if(r.ok)return null;
@@ -1103,14 +1108,19 @@ async function syncPendientes(){
     for(const o of p){
       try{
         const payload={client_order_id:o.client_order_id,ref:o.ref,rest:o.rest,delivery_date:o.delivery_date,turno:o.turno||'',planta:o.planta||'',note:o.note||'',items:o.items,client_created_at:o.client_created_at,status:o.status||'nuevo'};
-        let error=null;
-        try{error=await insertarPedidoKeepalive(payload);}
-        catch(e1){
-          // Sin fetch/keepalive (navegador viejo): camino clásico con el cliente.
-          try{const r2=await sb.from(SB_CONFIG.table).insert(payload);error=r2.error||null;}
-          catch(e2){error={message:String((e2&&e2.message)||e1&&e1.message||'sin conexión')};}
-        }
-        if(error){if(esTablaFaltante(error))sbTableMissing=true;if(!/duplicate|unique|23505/i.test(String(error.message||'')+' '+String(error.code||'')))quedan.push(o);}
+        if(!sbEstadoFalta)payload.estado=o.estado||'NUEVO';
+        const intentarSubir=async()=>{
+          try{return await insertarPedidoKeepalive(payload);}
+          catch(e1){
+            // Sin fetch/keepalive (navegador viejo): upsert que ignora duplicados,
+            // así un reintento contra una tumba DESCARGADO no resucita el pedido.
+            try{const r2=await sb.from(SB_CONFIG.table).upsert(payload,{onConflict:'client_order_id',ignoreDuplicates:true});return r2.error||null;}
+            catch(e2){return {message:String((e2&&e2.message)||e1&&e1.message||'sin conexión')};}
+          }
+        };
+        let error=await intentarSubir();
+        if(error&&esColumnaEstadoFaltante(error)&&payload.estado){sbEstadoFalta=true;delete payload.estado;error=await intentarSubir();}
+        if(error){if(esTablaFaltante(error))sbTableMissing=true;if(esColumnaEstadoFaltante(error))sbEstadoFalta=true;if(!/duplicate|unique|23505/i.test(String(error.message||'')+' '+String(error.code||'')))quedan.push(o);}
       }catch(e){quedan.push(o);}
     }
     // No pisar pedidos que entraron a la cola mientras subíamos.
@@ -1130,22 +1140,41 @@ function fusionarPedidos(cloud,locales){
 }
 async function cargarPedidosDescargas(){
   initSupabase();
-  let cloud=[];
+  let cloud=[];let cloudOk=false;
   if(sb&&sbSession){
-    try{
-      let desde=0;const tam=1000;
+    const leerTodo=async(conFiltroEstado)=>{
+      const filas=[];let desde=0;const tam=1000;
       while(desde<5000){
-        const {data,error}=await sb.from(SB_CONFIG.table).select('*').order('created_at',{ascending:false}).range(desde,desde+tam-1);
-        if(error){if(esTablaFaltante(error))sbTableMissing=true;throw error;}
+        let q=sb.from(SB_CONFIG.table).select('*');
+        if(conFiltroEstado)q=q.neq('estado','DESCARGADO').neq('estado','DESCARTADO');
+        const {data,error}=await q.order('created_at',{ascending:false}).range(desde,desde+tam-1);
+        if(error)throw error;
         const lote=(data||[]).map(o=>Object.assign({},o,{origen:'supabase'}));
-        cloud=cloud.concat(lote);
+        filas.push.apply(filas,lote);
         if(lote.length<tam)break;
         desde+=tam;
       }
-    }catch(e){console.warn(e);}
+      return filas;
+    };
+    try{
+      cloud=await leerTodo(!sbEstadoFalta);cloudOk=true;
+    }catch(e){
+      if(esTablaFaltante(e))sbTableMissing=true;
+      if(esColumnaEstadoFaltante(e)&&!sbEstadoFalta){
+        // Todavía no corrió el SQL de estado: leer como antes y avisar en pantalla.
+        sbEstadoFalta=true;
+        try{cloud=await leerTodo(false);cloudOk=true;}catch(e2){console.warn(e2);}
+      }else{console.warn(e);}
+    }
   }
-  const locales=cachePedidos().concat(pendientes().map(o=>Object.assign({},o,{pendiente:true})));
-  state.orders=fusionarPedidos(cloud,locales);
+  // Guardia cliente: ninguna tumba entra a Descargas, venga del servidor o de una caché vieja.
+  cloud=cloud.filter(o=>!esTumba(o));
+  const cloudIds=new Set(cloud.map(o=>o.client_order_id));
+  // Si la lectura del servidor salió bien, una copia en caché que ya no está en el
+  // servidor es una tumba (o un borrado): no se resucita desde la caché local.
+  const cacheViva=cloudOk?cachePedidos().filter(o=>cloudIds.has(o.client_order_id)):cachePedidos();
+  const locales=cacheViva.concat(pendientes().map(o=>Object.assign({},o,{pendiente:true})));
+  state.orders=fusionarPedidos(cloud,locales).filter(o=>!esTumba(o));
   guardarLS(LS_CACHE,state.orders.filter(o=>!o.pendiente));
   state.ultimaLectura=horaActual();
   actualizarSyncTxt();
@@ -1173,6 +1202,9 @@ function alcachofasHechas(o){return !!o.alcachofas_imported_at||!orderTieneAlcac
 function orderCompleto(o){return expedicionHecha(o)&&alcachofasHechas(o);}
 function estadoPedido(o){
   if(o.pendiente)return 'PENDIENTE';
+  const est=String(o.estado||'').toUpperCase();
+  if(est==='DESCARTADO')return 'DESCARTADO';
+  if(est==='DESCARGADO')return 'IMPORTADO';
   if(String(o.status||'').toLowerCase()==='descartado')return 'DESCARTADO';
   if(orderCompleto(o))return 'IMPORTADO';
   if(o.imported_at||o.alcachofas_imported_at)return 'PARCIAL';
@@ -1365,7 +1397,8 @@ async function marcarCategoria(ids,campo){
     for(const id of ids){
       const o=Object.assign({},byId[id]||{});o[campo]=ahora;
       const patch={};patch[campo]=ahora;patch.status=orderCompleto(o)?'importado':'parcial';
-      try{await sb.from(SB_CONFIG.table).update(patch).eq('client_order_id',id);}catch(e){console.warn(e);}
+      if(!sbEstadoFalta&&orderCompleto(o)){patch.estado='DESCARGADO';patch.descargado_at=ahora;}
+      try{const r=await sb.from(SB_CONFIG.table).update(patch).eq('client_order_id',id);if(r&&r.error&&esColumnaEstadoFaltante(r.error)){sbEstadoFalta=true;actualizarSyncTxt();delete patch.estado;delete patch.descargado_at;await sb.from(SB_CONFIG.table).update(patch).eq('client_order_id',id);}}catch(e){console.warn(e);}
     }
   }
   const set=new Set(ids);
@@ -1410,7 +1443,16 @@ async function aplicarDescargaMarcados(borrarIds,actualizar){
     const ids=borrarIds.filter(id=>!esLocal(id));
     for(let i=0;i<ids.length;i+=500){
       const chunk=ids.slice(i,i+500);
-      const {data,error}=await sb.from(SB_CONFIG.table).delete().in('client_order_id',chunk).select('client_order_id');
+      // Tumba: no se borra la fila, se marca DESCARGADO. Si el teléfono del
+      // restaurante reintenta subirla, el unique la ignora y no resucita.
+      let r;
+      if(sbEstadoFalta){
+        r=await sb.from(SB_CONFIG.table).delete().in('client_order_id',chunk).select('client_order_id');
+      }else{
+        r=await sb.from(SB_CONFIG.table).update({estado:'DESCARGADO',descargado_at:new Date().toISOString(),status:'importado'}).in('client_order_id',chunk).select('client_order_id');
+        if(r.error&&esColumnaEstadoFaltante(r.error)){sbEstadoFalta=true;actualizarSyncTxt();r=await sb.from(SB_CONFIG.table).delete().in('client_order_id',chunk).select('client_order_id');}
+      }
+      const data=r.data,error=r.error;
       if(error){alert('Descargó el archivo, pero no pude borrar de Supabase: '+error.message+'. No vuelvas a descargar lo mismo sin revisar.');huboError=true;break;}
       if(!data||data.length<chunk.length){alert('Descargó el archivo, pero Supabase no confirmó el borrado de todos los pedidos ('+(data?data.length:0)+' de '+chunk.length+'). No borré nada localmente: revisá y volvé a intentar.');huboError=true;break;}
     }
@@ -1481,7 +1523,7 @@ async function descargarExpedicion(){return descargarPedidosMarcados();}
 async function descargarAlcachofas(){return descargarAlcachofasMarcadas();}
 async function descartarPedido(id){
   if(!confirm('¿Descartar este pedido? Queda marcado, no se borra el registro.'))return;
-  if(sb&&sbSession){try{await sb.from(SB_CONFIG.table).update({status:'descartado'}).eq('client_order_id',id);}catch(e){}}
+  if(sb&&sbSession){try{const r=await sb.from(SB_CONFIG.table).update(sbEstadoFalta?{status:'descartado'}:{status:'descartado',estado:'DESCARTADO',descargado_at:new Date().toISOString()}).eq('client_order_id',id);if(r&&r.error&&esColumnaEstadoFaltante(r.error)){sbEstadoFalta=true;actualizarSyncTxt();await sb.from(SB_CONFIG.table).update({status:'descartado'}).eq('client_order_id',id);}}catch(e){}}
   guardarLS(LS_PENDING,pendientes().filter(o=>o.client_order_id!==id));
   guardarLS(LS_CACHE,cachePedidos().map(o=>o.client_order_id===id?Object.assign({},o,{status:'descartado'}):o));
   await cargarPedidosDescargas();render();
