@@ -1101,7 +1101,11 @@ async function syncPendientes(){
   initSupabase();actualizarSyncTxt();
   if(syncEnCurso){syncOtraVez=true;return;}
   if(!sb)return;
-  let p=pendientes();if(!p.length)return;
+  let p=pendientes();
+  const limiteCola=sumarDiasISO(hoyMadridISO(),-5);
+  const vigentes=p.filter(o=>!(o.delivery_date&&o.delivery_date<limiteCola));
+  if(vigentes.length!==p.length){guardarLS(LS_PENDING,vigentes);p=vigentes;actualizarSyncTxt();}
+  if(!p.length)return;
   syncEnCurso=true;
   try{
     const quedan=[];
