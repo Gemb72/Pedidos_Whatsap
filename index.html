@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pedidos WA V21.12.26 · Supabase</title>
+<title>Pedidos WA V22.12.26 · Supabase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1084,10 +1084,10 @@ function actualizarSyncTxt(){const n=pendientes().length;let t;if(sbTableMissing
 // Si el keepalive ya insertó y la cola no llegó a limpiarse, el reintento choca
 // con el unique de client_order_id y se descarta como duplicado: sin daño.
 async function insertarPedidoKeepalive(payload){
-  const r=await fetch(SB_CONFIG.url+'/rest/v1/'+SB_CONFIG.table+'?on_conflict=client_order_id',{
+  const r=await fetch(SB_CONFIG.url+'/rest/v1/'+SB_CONFIG.table,{
     method:'POST',
     keepalive:true,
-    headers:{'apikey':SB_CONFIG.anonKey,'Authorization':'Bearer '+SB_CONFIG.anonKey,'Content-Type':'application/json','Prefer':'return=minimal,resolution=ignore-duplicates'},
+    headers:{'apikey':SB_CONFIG.anonKey,'Authorization':'Bearer '+SB_CONFIG.anonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
     body:JSON.stringify(payload)
   });
   if(r.ok)return null;
@@ -1114,7 +1114,7 @@ async function syncPendientes(){
           catch(e1){
             // Sin fetch/keepalive (navegador viejo): upsert que ignora duplicados,
             // así un reintento contra una tumba DESCARGADO no resucita el pedido.
-            try{const r2=await sb.from(SB_CONFIG.table).upsert(payload,{onConflict:'client_order_id',ignoreDuplicates:true});return r2.error||null;}
+            try{const r2=await sb.from(SB_CONFIG.table).insert(payload);return r2.error||null;}
             catch(e2){return {message:String((e2&&e2.message)||e1&&e1.message||'sin conexión')};}
           }
         };
@@ -1229,7 +1229,7 @@ function matchesDl(o){
 }
 function itemMatchProd(name){const q=normDesc(state.dlProd);if(!q)return true;return normDesc(name).includes(q);}
 
-// ===== V21.12.26: identidad estable de ítem + orden por zona de guardado =====
+// ===== V22.12.26: identidad estable de ítem + orden por zona de guardado =====
 // Antes, alcachofas y Revisar se identificaban por posición (idx) dentro del pedido.
 // Al descargar expedición, los ítems restantes se reindexan y las claves viejas dejaban
 // de coincidir: las alcachofas tildadas perdían el tilde. La clave estable usa
@@ -1476,7 +1476,7 @@ async function aplicarQuitarItems(orders,quitarPorPedido){
   });
   return aplicarDescargaMarcados(pedidosBorrar,pedidosActualizar);
 }
-// V21.12.26: dos descargas independientes. Cada botón actúa solo sobre su bloque
+// V22.12.26: dos descargas independientes. Cada botón actúa solo sobre su bloque
 // y nunca toca los tildes del otro (las claves estables itemUid sobreviven al reindexado).
 async function descargarPedidosMarcados(){
   const orders=pedidosSeleccionados();
@@ -2116,7 +2116,7 @@ function renderRestaurantCatalog() {
     </button>`}
     <div class="nav-rest-badge">
       <h2 class="nav-rest-title">${state.selRest}</h2>
-      <div class="rest-version-mark">V21.12.26</div>
+      <div class="rest-version-mark">V22.12.26</div>
     </div>
   </div>
 
@@ -2346,7 +2346,7 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V21.12.26';
+const APP_VERSION = 'V22.12.26';
 
 // Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
 function chequearVersionNueva(){
