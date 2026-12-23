@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pedidos WA V23.12.26.2 · Supabase</title>
+<title>Pedidos WA V23.12.26.3 · Supabase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1568,7 +1568,6 @@ function renderDescargas(){
   (state.successMessage?'<div class="toast-msg success"><div>'+state.successMessage+'</div><button type="button" class="toast-close" onclick="state.successMessage=\'\';render()">×</button></div>':'')+
   '<div class="dl-card"><div class="dl-title">Filtro</div><div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.6rem"><select id="dlRest" onchange="state.dlRest=this.value;render()">'+restOptions+'</select><label style="font-size:0.72rem;color:var(--text-muted)">Entrega desde <input type="date" value="'+state.dlEntregaDesde+'" onchange="state.dlEntregaDesde=this.value;render()"></label><label style="font-size:0.72rem;color:var(--text-muted)">hasta <input type="date" value="'+state.dlEntregaHasta+'" onchange="state.dlEntregaHasta=this.value;render()"></label></div><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.6rem">'+state.syncTxt+(state.ultimaLectura?' Última lectura: '+state.ultimaLectura+'.':'')+(state.actualizando?' Chequeando…':'')+'</div><div class="dl-dl-btns"><button type="button" class="dl-btn dark" onclick="descargarPedidosMarcados()"'+(expMarcN?'':' disabled')+'>Descarga Pedidos</button><button type="button" class="dl-btn dark" onclick="descargarAlcachofasMarcadas()"'+(alcaMarcN?'':' disabled')+'>Descarga Alcachofas</button></div>'+'<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.45rem">Solo baja lo marcado con el cuadrito. Lo no marcado queda pendiente.</div></div></div></div><div class="dl-body">'+'<div class="dl-card"><div class="dl-title">Detalle expedición ('+exp.rows.filter(expMarcada).length+' de '+exp.rows.length+' marcados)</div><div style="display:flex;gap:0.4rem;margin-top:0.5rem"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosExp(false)">Ninguno</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>FECHA EXP</th><th>RESTAURANTE</th><th>PREPARACIONES</th><th>LOTE</th><th>QTY</th></tr></thead><tbody>'+exp.rows.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(expMarcada(r)?' checked':'')+' onchange="toggleExpItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+r.rest+'</td><td>'+r.prod+'</td><td>'+(r.lote||'')+'</td><td>'+r.qty+'</td></tr>').join('')+'</tbody></table></div></div>'+
   '<div class="dl-card"><div class="dl-title">Detalle alcachofas ('+alca.detail.filter(alcaMarcada).length+' de '+alca.detail.length+' marcados)</div><div style="display:flex;gap:0.4rem;margin-top:0.5rem"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosAlca(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosAlca(false)">Ninguno</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>Entrega</th><th>Restaurante</th><th>Tipo</th><th>Cajas</th><th>Bandejas</th><th>KG</th><th>Ref</th></tr></thead><tbody>'+alca.detail.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(alcaMarcada(r)?' checked':'')+' onchange="toggleAlcaItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+r.rest+'</td><td>'+r.tipo+'</td><td>'+r.cajas+'</td><td>'+r.bandejas+'</td><td>'+r.kg+'</td><td>'+r.ref+'</td></tr>').join('')+'</tbody></table></div></div>'+
-  '<div class="dl-card"><div class="dl-title">Revisar (no baja solo): '+rev.length+'</div><div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem">Ítems que la app capturó pero no están en tu lista de validación, más los de OTROS. Copialos a tu Excel y después quitalos de acá.</div>'+(rev.length?'<div style="display:flex;gap:0.4rem;margin-top:0.5rem;flex-wrap:wrap"><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosRev(true)">Marcar todos</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="marcarTodosRev(false)">Ninguno</button><button type="button" class="dl-btn light" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="copiarRevisarMarcados()">Copiar marcados para Excel</button><button type="button" class="dl-btn dark" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="quitarRevisarMarcados()">Ya lo cargué: quitar marcados</button></div><div style="margin-top:0.7rem;overflow-x:auto"><table class="dl-table"><thead><tr><th></th><th>FECHA</th><th>RESTAURANTE</th><th>PRODUCTO</th><th>QTY</th><th>MOTIVO</th></tr></thead><tbody>'+rev.map(r=>'<tr><td><input type="checkbox" class="dl-check" data-key="'+encodeURIComponent(r.key)+'"'+(revMarcada(r)?' checked':'')+' onchange="toggleRevItem(decodeURIComponent(this.dataset.key),this.checked)"></td><td>'+r.fecha+'</td><td>'+escRev(r.rest)+'</td><td>'+escRev(r.prod)+'</td><td>'+r.qty+'</td><td>'+escRev(r.motivo)+'</td></tr>').join('')+'</tbody></table></div>':'<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted)">Nada para revisar.</div>')+'</div>'+
   '</div>';
   ajustarDlHead();
 }
@@ -2120,7 +2119,7 @@ function renderRestaurantCatalog() {
     </button>`}
     <div class="nav-rest-badge">
       <h2 class="nav-rest-title">${state.selRest}</h2>
-      <div class="rest-version-mark">V23.12.26.2</div>
+      <div class="rest-version-mark">V23.12.26.3</div>
     </div>
   </div>
 
@@ -2350,7 +2349,7 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V23.12.26.2';
+const APP_VERSION = 'V23.12.26.3';
 
 // Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
 function chequearVersionNueva(){
