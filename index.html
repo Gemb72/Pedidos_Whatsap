@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pedidos WA V28.12.26 · Supabase</title>
+<title>Pedidos WA V28.12.26.2 · Supabase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1262,19 +1262,15 @@ function zonaDescarga(rest,name,area,zonaGuardada){
   if(a==='CARNES'||a==='CARNES+')return a;
   return area||'OTROS';
 }
-// Orden de guardado pedido por Gustavo: CONGELADOR, CARNE, PREPARACION, HELADERIA,
-// PANADERIA; después el resto de zonas conocidas; sin zona al final. Solo orden, sin títulos.
+// Orden en Descargas = mismo orden de zonas que el mensaje de WhatsApp
+// (ZONE_ORDER): CONGELADOR, Cámara de PREPARACION, Cámara de CARNES, etc.
+// Dentro de cada zona, alfabético. Solo orden, sin títulos.
 function zonaRank(z){
   const zz=String(z||'').trim();
-  if(zz==='CONGELADOR')return 0;
-  if(zz==='Cámara de CARNES'||zz==='CARNES'||zz==='CARNES+')return 1;
-  if(zz==='Cámara de PREPARACION')return 2;
-  if(zz==='HELADOS'||zz==='HELADOS+')return 3;
-  if(zz==='PANADERIA')return 4;
   if(!zz||zz==='OTROS'||zz==='OTRO'||zz==='SIN DEFINIR')return 999;
   const zo=(typeof ZONE_ORDER!=='undefined'&&ZONE_ORDER)||[];
   const i=zo.indexOf(zz);
-  return i>=0?10+i:500;
+  return i>=0?i:500;
 }
 function cmpZonaProd(a,b){
   return (zonaRank(a.zona)-zonaRank(b.zona))||String(a.prod).localeCompare(String(b.prod),'es');
@@ -2119,7 +2115,7 @@ function renderRestaurantCatalog() {
     </button>`}
     <div class="nav-rest-badge">
       <h2 class="nav-rest-title">${state.selRest}</h2>
-      <div class="rest-version-mark">V28.12.26</div>
+      <div class="rest-version-mark">V28.12.26.2</div>
     </div>
   </div>
 
@@ -2349,7 +2345,7 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V28.12.26';
+const APP_VERSION = 'V28.12.26.2';
 
 // Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
 function chequearVersionNueva(){
