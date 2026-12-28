@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pedidos WA V28.12.26.2 · Supabase</title>
+<title>Pedidos WA V28.12.26.4 · Supabase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -889,6 +889,11 @@ body {
 .capsule-tab-btn{min-height:40px}
 
 .date-input-luxury{cursor:pointer}
+.date-input-wrap{position:relative;flex:1;display:flex}
+.date-input-wrap .date-input-luxury{flex:1;width:100%}
+.date-input-luxury.sin-fecha{color:transparent}
+.date-input-luxury.sin-fecha::-webkit-datetime-edit{color:transparent}
+.date-placeholder{position:absolute;left:0.9rem;top:50%;transform:translateY(-50%);color:#999;font-size:0.85rem;pointer-events:none}
 .date-input-luxury::-webkit-calendar-picker-indicator{opacity:1;cursor:pointer;width:20px;height:20px}
 
 /* Fecha y planta fijas al bajar en el Resumen */
@@ -2115,7 +2120,7 @@ function renderRestaurantCatalog() {
     </button>`}
     <div class="nav-rest-badge">
       <h2 class="nav-rest-title">${state.selRest}</h2>
-      <div class="rest-version-mark">V28.12.26.2</div>
+      <div class="rest-version-mark">V28.12.26.4</div>
     </div>
   </div>
 
@@ -2140,8 +2145,11 @@ function renderRestaurantCatalog() {
         </label>
         <div class="date-selector-luxury">
           <div class="date-day-pill" id="date-day-label">${soloDiaSemana(state.deliveryDate)}</div>
-          <input type="date" class="date-input-luxury" value="${state.deliveryDate}" min="${fechaMinimaEntrega()}"
-                 onchange="cambiarFechaEntrega(this)" onclick="abrirCalendario()">
+          <div class="date-input-wrap">
+            <input type="date" class="date-input-luxury ${state.deliveryDate?'':'sin-fecha'}" value="${state.deliveryDate}" min="${fechaMinimaEntrega()}"
+                   onchange="cambiarFechaEntrega(this);render()" onclick="abrirCalendario()">
+            ${state.deliveryDate?'':'<span class="date-placeholder">Toca para elegir fecha</span>'}
+          </div>
         </div>
         <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem">Desde las 19:00, la entrega es para mañana.</div>
       </div>
@@ -2345,7 +2353,7 @@ if(state.lockedRest){
 }
 render();
 
-const APP_VERSION = 'V28.12.26.2';
+const APP_VERSION = 'V28.12.26.4';
 
 // Auto-actualización: si hay una versión nueva publicada, recarga sola (solo sin pedido en curso).
 function chequearVersionNueva(){
